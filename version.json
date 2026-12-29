@@ -1,0 +1,5 @@
+{
+  "version": "1.0.0",
+  "repo": "https://github.com/yukkayho/DVisual",
+  "notes": "Initial DVisual release (AMD ADL / Gamma LUT zero-FPS-loss engine, RustApp monochrome style)"
+}
