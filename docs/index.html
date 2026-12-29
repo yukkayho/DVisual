@@ -3,27 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DVisual — Настройка цвета, яркости и ночного зрения</title>
-  <meta name="description" content="DVisual — аппаратная настройка яркости, контраста, насыщенности, ночного зрения и кастомного прицела для Rust с нулевой потерей FPS." />
-  <meta name="theme-color" content="#111111" />
+  <title>DVisual — Настройка цвета, яркости и ночного зрения для Rust</title>
+  <meta name="description" content="DVisual — аппаратная настройка яркости, контраста, насыщенности, оттенка, ночного зрения и кастомного прицела для Rust с нулевой потерей FPS." />
+  <meta name="theme-color" content="#0d0d0d" />
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #101010;
-      --bg-elev: #161616;
-      --bg-card: #181818;
+      --bg: #0d0d0d;
+      --bg-elev: #141414;
+      --bg-card: #171717;
       --bg-card-2: #1f1f1f;
-      --border: #2a2a2a;
+      --border: #262626;
       --border-strong: #3a3a3a;
       --text: #f5f5f5;
       --text-sec: #a1a1aa;
       --text-muted: #71717a;
       --white: #f4f4f5;
       --black: #111111;
-      --radius: 14px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,19 +40,19 @@
     /* Preloader */
     .preloader {
       position: fixed; inset: 0; z-index: 9999;
-      background: #0d0d0d;
+      background: #0a0a0a;
       display: grid; place-items: center;
-      transition: opacity .45s ease, visibility .45s ease;
+      transition: opacity .5s var(--ease), visibility .5s var(--ease);
     }
     .preloader.done { opacity: 0; visibility: hidden; pointer-events: none; }
     .preloader-box { display: grid; justify-items: center; gap: 18px; }
     .preloader-logo {
-      width: 62px; height: 62px; border-radius: 15px;
-      background: #1a1a1a; border: 1px solid #303030;
+      width: 64px; height: 64px; border-radius: 16px;
+      background: #181818; border: 1px solid #303030;
       display: grid; place-items: center;
     }
     .preloader-logo img { width: 34px; height: 34px; object-fit: contain; }
-    .preloader-bars { width: 112px; display: grid; gap: 6px; }
+    .preloader-bars { width: 116px; display: grid; gap: 6px; }
     .preloader-bars i {
       display: block; height: 2px; border-radius: 99px;
       background: rgba(255,255,255,.12); overflow: hidden; position: relative;
@@ -69,53 +69,92 @@
     .preloader-bars i:nth-child(3)::after { animation-delay: .24s; }
     @keyframes bar-move { to { transform: translateX(100%); } }
 
-    /* Animated Starfield Canvas */
+    /* Background Starfield & Ambient Glow */
     #starfield {
       position: fixed; inset: 0; z-index: 0;
-      width: 100%; height: 100%;
-      pointer-events: none;
+      width: 100%; height: 100%; pointer-events: none;
     }
     .top-glow {
       position: fixed; top: -220px; left: 50%; transform: translateX(-50%);
-      width: 900px; height: 420px; z-index: 0; pointer-events: none;
-      background: radial-gradient(ellipse at center, rgba(255,255,255,0.065) 0%, rgba(16,16,16,0) 70%);
+      width: 960px; height: 460px; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,0.065) 0%, rgba(13,13,13,0) 70%);
     }
 
-    .container {
-      position: relative; z-index: 1;
-      max-width: 1140px; margin: 0 auto; padding: 0 24px;
+    .container { position: relative; z-index: 1; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* Scroll Reveal Animations */
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity .7s var(--ease), transform .7s var(--ease);
+      will-change: opacity, transform;
+    }
+    [data-reveal].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    [data-delay="1"] { transition-delay: .08s; }
+    [data-delay="2"] { transition-delay: .16s; }
+    [data-delay="3"] { transition-delay: .24s; }
+    [data-delay="4"] { transition-delay: .32s; }
+
+    /* Hero entrance keyframes */
+    .hero-anim {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: hero-enter .75s var(--ease) forwards;
+    }
+    .hero-anim-1 { animation-delay: .15s; }
+    .hero-anim-2 { animation-delay: .26s; }
+    .hero-anim-3 { animation-delay: .36s; }
+    .hero-anim-4 { animation-delay: .46s; }
+    .hero-anim-5 { animation-delay: .56s; }
+    @keyframes hero-enter {
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Topbar */
+    /* Sticky Topbar */
     .topbar {
-      position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(14px);
-      background: rgba(16, 16, 16, 0.82);
+      position: sticky; top: 0; z-index: 60;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(13, 13, 13, 0.82);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 1140px; margin: 0 auto; padding: 14px 24px;
+      max-width: 1160px; margin: 0 auto; padding: 13px 24px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
     .brand {
       display: flex; align-items: center; gap: 10px;
-      text-decoration: none; color: var(--text); font-weight: 800; font-size: 17px; letter-spacing: -0.02em;
+      text-decoration: none; color: var(--text); font-weight: 800; font-size: 16.5px; letter-spacing: -0.02em;
     }
     .brand-badge {
       width: 32px; height: 32px; border-radius: 8px;
-      background: #1d1d1d; border: 1px solid #323232;
+      background: #1c1c1c; border: 1px solid #323232;
       display: grid; place-items: center;
+      transition: border-color .2s ease;
     }
+    .brand:hover .brand-badge { border-color: #555; }
     .brand-badge img { width: 18px; height: 18px; object-fit: contain; }
+
+    .game-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 10px; border-radius: 8px;
+      background: #171717; border: 1px solid #2b2b2b;
+      font-size: 11.5px; font-weight: 700; letter-spacing: .04em; color: #e4e4e7;
+    }
+    .game-chip img { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; }
 
     .nav-pill {
       display: flex; align-items: center; gap: 4px;
-      background: #161616; border: 1px solid var(--border);
+      background: #151515; border: 1px solid var(--border);
       padding: 4px; border-radius: 11px;
     }
     .nav-pill a {
       color: var(--text-sec); text-decoration: none; font-size: 13px; font-weight: 500;
-      padding: 6px 13px; border-radius: 8px; transition: .18s ease;
+      padding: 6px 13px; border-radius: 8px; transition: color .18s ease, background .18s ease;
     }
     .nav-pill a:hover { color: var(--text); background: #222222; }
 
@@ -124,206 +163,387 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       font-family: inherit; font-size: 13px; font-weight: 600;
       padding: 9px 16px; border-radius: 10px; cursor: pointer;
-      text-decoration: none; transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      text-decoration: none;
+      transition: transform .2s var(--ease), background .2s ease, border-color .2s ease, box-shadow .2s ease;
       border: 1px solid transparent;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.97); }
     .btn-white {
       background: var(--white); color: var(--black); border-color: #ffffff;
     }
-    .btn-white:hover { background: #ffffff; transform: translateY(-1px); }
-    .btn-dark {
-      background: #1d1d1d; color: #e4e4e7; border-color: #303030;
+    .btn-white:hover {
+      background: #ffffff; transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(255, 255, 255, 0.14);
     }
-    .btn-dark:hover { background: #262626; border-color: #464646; }
+    .btn-dark {
+      background: #1b1b1b; color: #e4e4e7; border-color: #303030;
+    }
+    .btn-dark:hover { background: #252525; border-color: #4b4b4b; transform: translateY(-1px); }
     .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+    .lang-btn { gap: 6px; padding: 6px 10px; }
+    .lang-btn img { width: 15px; height: 11px; border-radius: 2px; object-fit: cover; }
 
     /* Hero */
-    .hero { padding: 76px 0 46px; text-align: center; }
+    .hero { padding: 78px 0 48px; text-align: center; }
     .pill-badge {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 6px 14px; border-radius: 999px;
-      background: #181818; border: 1px solid #2c2c2c;
-      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #d4d4d8;
-      margin-bottom: 22px;
+      background: #161616; border: 1px solid #2c2c2c;
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #e4e4e7;
+      margin-bottom: 18px;
     }
-    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: #f4f4f5; }
+    .pill-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #f4f4f5;
+      animation: pulse-dot 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(0.82); }
+    }
+    .hero-kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+      letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 12px;
+    }
     .hero h1 {
-      font-size: clamp(34px, 5.2vw, 56px);
-      font-weight: 800; letter-spacing: -0.035em; line-height: 1.08;
-      max-width: 780px; margin: 0 auto 18px;
+      font-size: clamp(36px, 5.5vw, 58px);
+      font-weight: 800; letter-spacing: -0.035em; line-height: 1.06;
+      max-width: 820px; margin: 0 auto 18px;
     }
-    .hero h1 span { color: #a1a1aa; font-weight: 700; }
+    .hero h1 span { color: #a1a1aa; font-weight: 700; display: block; }
     .hero-sub {
       max-width: 600px; margin: 0 auto 30px;
-      color: var(--text-sec); font-size: 16px;
+      color: var(--text-sec); font-size: 15.5px;
     }
-    .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
-    .hero-cta .btn-white { padding: 12px 22px; font-size: 14px; }
-    .hero-cta .btn-dark { padding: 12px 20px; font-size: 14px; }
+    .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 24px; }
+    .hero-cta .btn { padding: 12px 22px; font-size: 14px; }
     .hero-meta {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 18px;
-      font-size: 12.5px; color: var(--text-muted);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;
+      font-size: 12.5px; color: var(--text-sec);
       font-family: 'JetBrains Mono', monospace;
     }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .hero-meta i { width: 6px; height: 6px; border-radius: 50%; background: #d4d4d8; display: inline-block; }
 
-    /* Interactive Demo Section (like visualnomercy.com) */
-    .section { padding: 56px 0; }
-    .section-head { text-align: center; margin-bottom: 32px; }
+    /* Sections */
+    .section { padding: 62px 0; }
+    .section-head { text-align: center; margin-bottom: 34px; }
     .section-kicker {
       font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
-      text-transform: uppercase; letter-spacing: .12em; color: var(--text-muted); margin-bottom: 8px;
+      text-transform: uppercase; letter-spacing: .14em; color: var(--text-muted); margin-bottom: 8px;
     }
-    .section-title { font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; letter-spacing: -0.025em; }
-    .section-sub { color: var(--text-sec); font-size: 14.5px; max-width: 560px; margin: 8px auto 0; }
+    .section-title { font-size: clamp(24px, 3.4vw, 36px); font-weight: 800; letter-spacing: -0.025em; }
+    .section-sub { color: var(--text-sec); font-size: 14.5px; max-width: 580px; margin: 8px auto 0; }
 
-    .demo-grid {
-      display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 18px;
+    /* 2-Step Story Demo (like visualnomercy.com #visual-demo) */
+    .story-card {
       background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px;
+      border-radius: 20px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .story-grid {
+      display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 22px; align-items: stretch;
     }
     .compare-wrap {
-      position: relative; border-radius: 12px; overflow: hidden;
-      border: 1px solid #2c2c2c; background: #0b0b0b;
-      min-height: 360px; user-select: none; cursor: ew-resize;
+      position: relative; border-radius: 14px; overflow: hidden;
+      border: 1px solid #2e2e2e; background: #0a0a0a;
+      aspect-ratio: 16 / 10; min-height: 330px;
+      user-select: none; touch-action: none; cursor: ew-resize;
     }
-    .compare-canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    .compare-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; pointer-events: none;
+      transition: opacity .32s var(--ease);
     }
-    .compare-after-mask {
+    .compare-after-layer {
       position: absolute; inset: 0; overflow: hidden;
       clip-path: inset(0 0 0 50%);
+      pointer-events: none;
     }
     .compare-divider {
       position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
-      background: #ffffff; transform: translateX(-50%); pointer-events: none;
+      background: #ffffff; transform: translateX(-50%);
+      box-shadow: 0 0 12px rgba(255,255,255,0.5);
+      pointer-events: none; z-index: 4;
     }
     .compare-handle {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 38px; height: 38px; border-radius: 50%;
+      width: 40px; height: 40px; border-radius: 50%;
       background: #f4f4f5; color: #111111; border: 2px solid #111111;
       display: grid; place-items: center; font-weight: 800; font-size: 13px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.6); pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+      pointer-events: none; z-index: 5;
+      transition: transform .15s ease;
     }
+    .compare-wrap.is-dragging .compare-handle { transform: translate(-50%, -50%) scale(1.08); }
     .compare-tag {
-      position: absolute; top: 12px; z-index: 3;
-      padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 600;
-      font-family: 'JetBrains Mono', monospace;
-      background: rgba(17,17,17,0.82); border: 1px solid #323232; color: #e4e4e7;
+      position: absolute; top: 12px; z-index: 5;
+      padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace; pointer-events: none;
     }
-    .tag-before { left: 12px; }
-    .tag-after { right: 12px; background: rgba(244,244,245,0.92); color: #111111; border-color: #ffffff; }
+    .tag-before { left: 12px; background: rgba(14,14,14,0.84); border: 1px solid #333; color: #d4d4d8; }
+    .tag-after { right: 12px; background: rgba(244,244,245,0.94); border: 1px solid #fff; color: #111; }
 
-    .demo-panel {
+    .story-right {
       display: flex; flex-direction: column; justify-content: space-between;
-      background: #141414; border: 1px solid #262626; border-radius: 12px; padding: 18px;
+      background: #131313; border: 1px solid #262626; border-radius: 14px; padding: 20px;
       gap: 14px;
     }
-    .preset-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .preset-btn {
-      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      background: #1d1d1d; color: #a1a1aa; border: 1px solid #2d2d2d;
-      cursor: pointer; transition: .15s ease; font-family: inherit;
+    .story-copy { transition: opacity .25s ease, transform .25s ease; }
+    .story-copy.fading { opacity: 0; transform: translateY(6px); }
+    .story-copy h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .story-points { display: grid; gap: 7px; margin-bottom: 14px; }
+    .story-point {
+      display: flex; align-items: center; gap: 9px; font-size: 13px; color: #d4d4d8;
     }
-    .preset-btn:hover { color: #f4f4f5; border-color: #444; }
+    .story-point i { width: 6px; height: 6px; border-radius: 50%; background: #f4f4f5; flex-shrink: 0; }
+
+    .preset-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .preset-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+      background: #1c1c1c; color: #a1a1aa; border: 1px solid #2c2c2c;
+      cursor: pointer; transition: .18s ease; font-family: inherit;
+    }
+    .preset-btn:hover { color: #f4f4f5; border-color: #464646; }
     .preset-btn.active { background: #f4f4f5; color: #111111; border-color: #ffffff; }
 
-    .slider-row { display: grid; gap: 6px; }
-    .slider-top { display: flex; justify-content: space-between; font-size: 12.5px; color: #d4d4d8; }
-    .slider-val { font-family: 'JetBrains Mono', monospace; color: #f4f4f5; font-size: 12px; }
+    .live-sliders { display: grid; gap: 9px; padding-top: 8px; border-top: 1px solid #232323; }
+    .slider-row { display: grid; gap: 4px; }
+    .slider-top { display: flex; justify-content: space-between; font-size: 12px; color: #d4d4d8; }
+    .slider-val { font-family: 'JetBrains Mono', monospace; color: #f4f4f5; font-size: 11.5px; }
     input[type="range"] {
-      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
-      border-radius: 99px; background: #2a2a2a; outline: none; cursor: pointer;
+      -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+      border-radius: 99px; background: #2b2b2b; outline: none; cursor: pointer;
     }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none; width: 14px; height: 14px;
+      -webkit-appearance: none; appearance: none; width: 13px; height: 13px;
       border-radius: 50%; background: #f4f4f5; border: 2px solid #141414;
+      transition: transform .15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    .story-tabs {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid #242424;
+    }
+    .story-tab-list { display: flex; gap: 10px; flex-wrap: wrap; }
+    .story-tab {
+      position: relative; background: #161616; border: 1px solid #292929;
+      color: var(--text-sec); border-radius: 10px; padding: 9px 16px 11px;
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      overflow: hidden; transition: .2s ease;
+    }
+    .story-tab:hover { color: var(--text); border-color: #3d3d3d; }
+    .story-tab.active { color: var(--text); background: #1f1f1f; border-color: #4a4a4a; }
+    .story-tab .tab-bar {
+      position: absolute; left: 0; bottom: 0; height: 2px; width: 0%;
+      background: #f4f4f5; transition: width .35s var(--ease);
+    }
+    .story-tab.active .tab-bar { width: 100%; }
+
+    /* Software Live Preview Mockup + Floating Callout Badges */
+    .software-stage {
+      position: relative; margin-top: 10px;
+      padding: 28px 18px; border-radius: 20px;
+      background: radial-gradient(circle at 50% 0%, #1d1d1d 0%, #121212 70%);
+      border: 1px solid var(--border);
+    }
+    .float-badge {
+      position: absolute; z-index: 6;
+      padding: 8px 13px; border-radius: 10px;
+      background: rgba(20, 20, 20, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid #353535;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #f4f4f5;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      animation: float-y 4.5s ease-in-out infinite;
+    }
+    .fb-1 { top: -14px; left: 26px; animation-delay: 0s; }
+    .fb-2 { top: -14px; right: 26px; animation-delay: 1.2s; }
+    .fb-3 { bottom: -14px; left: 50%; transform: translateX(-50%); animation: float-y-center 4.5s ease-in-out infinite; }
+    @keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes float-y-center { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+
+    .app-mockup {
+      background: #111111; border: 1px solid #2b2b2b; border-radius: 14px;
+      overflow: hidden; box-shadow: 0 28px 70px rgba(0,0,0,0.7);
+    }
+    .app-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: #141414; border-bottom: 1px solid #242424;
+    }
+    .app-top-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13.5px; }
+    .app-tab-pill {
+      padding: 4px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600;
+      background: #f4f4f5; color: #111111;
+    }
+    .app-tab-muted {
+      padding: 4px 10px; border-radius: 7px; font-size: 11.5px;
+      background: #1c1c1c; border: 1px solid #2e2e2e; color: #9a9a9e;
+    }
+    .app-status {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 10px; border-radius: 8px;
+      background: #1a1a1a; border: 1px solid #2e2e2e;
+      font-size: 11.5px; font-family: 'JetBrains Mono', monospace; color: #e4e4e7;
+    }
+    .app-body {
+      display: grid; grid-template-columns: 185px 1fr 195px; gap: 14px; padding: 16px;
+    }
+    .mock-side {
+      background: #151515; border: 1px solid #252525; border-radius: 11px; padding: 11px;
+      display: grid; gap: 7px; align-content: start;
+    }
+    .mock-prof {
+      padding: 9px 11px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      background: #1a1a1a; border: 1px solid #2a2a2a; color: #b4b4ba;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .mock-prof.active { background: #232326; border-color: #e4e4e7; color: #ffffff; font-weight: 600; }
+    .mock-center { display: grid; gap: 10px; }
+    .mock-card {
+      background: #171717; border: 1px solid #282828; border-radius: 11px; padding: 13px 15px;
+      display: grid; gap: 10px;
+    }
+    .mock-card-head { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; }
+    .mock-bar-row { display: grid; grid-template-columns: 95px 1fr 48px; gap: 10px; align-items: center; font-size: 12px; color: #d4d4d8; }
+    .mock-track { height: 4px; border-radius: 99px; background: #2a2a2a; position: relative; }
+    .mock-fill { height: 100%; border-radius: 99px; background: #e4e4e7; }
+    .mock-fill.rainbow { background: linear-gradient(90deg,#ec4899,#a855f7,#3b82f6,#10b981,#eab308,#ef4444); }
+    .mock-val {
+      text-align: center; padding: 3px 0; border-radius: 6px;
+      background: #1f1f1f; border: 1px solid #303030; font-size: 11px; font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Features Grid */
-    .features-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    /* 4-column Benefits Strip (like visualnomercy.com) */
+    .benefits-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      margin-top: 26px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
     }
-    .feat-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px;
-      transition: border-color .18s ease, transform .18s ease;
+    .benefit-cell {
+      padding: 20px 18px; text-align: center;
+      border-right: 1px solid var(--border);
     }
-    .feat-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-    .feat-icon {
+    .benefit-cell:last-child { border-right: none; }
+    .benefit-num { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--white); }
+    .benefit-lbl { font-size: 12.5px; color: var(--text-sec); margin-top: 4px; }
+
+    /* Features Carousel (like visualnomercy.com #visual-features) */
+    .carousel-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px;
+    }
+    .carousel-nav { display: flex; gap: 8px; }
+    .carousel-btn {
       width: 38px; height: 38px; border-radius: 10px;
-      background: #212121; border: 1px solid #323232;
-      display: grid; place-items: center; margin-bottom: 14px; color: #f4f4f5;
+      background: #191919; border: 1px solid #2e2e2e; color: #f4f4f5;
+      font-size: 16px; cursor: pointer; display: grid; place-items: center;
+      transition: .18s ease;
     }
-    .feat-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-    .feat-card p { font-size: 13px; color: var(--text-sec); }
+    .carousel-btn:hover { background: #262626; border-color: #4a4a4a; }
+    .carousel-track {
+      display: flex; gap: 14px; overflow-x: auto; scroll-behavior: smooth;
+      scrollbar-width: none; padding-bottom: 6px;
+    }
+    .carousel-track::-webkit-scrollbar { display: none; }
+    .feat-card {
+      flex: 0 0 310px; position: relative; overflow: hidden;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 15px; padding: 22px;
+      transition: border-color .22s ease, transform .22s var(--ease);
+    }
+    .feat-card::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: #f4f4f5; transform: scaleX(0); transform-origin: left;
+      transition: transform .28s var(--ease);
+    }
+    .feat-card:hover { border-color: #444; transform: translateY(-4px); }
+    .feat-card:hover::after { transform: scaleX(1); }
+    .feat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .feat-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: #212121; border: 1px solid #323232;
+      display: grid; place-items: center; font-size: 16px; color: #f4f4f5;
+    }
+    .feat-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+    .feat-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 7px; }
+    .feat-card p { font-size: 13.5px; color: var(--text-sec); }
 
     /* Download Section */
     .download-box {
-      background: var(--bg-card); border: 1px solid var(--border-strong);
-      border-radius: 18px; padding: 30px;
-      display: grid; grid-template-columns: 1.2fr 0.9fr; gap: 24px; align-items: center;
+      background: linear-gradient(180deg, #181818 0%, #131313 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 34px;
+      display: grid; grid-template-columns: 1.2fr 0.9fr; gap: 28px; align-items: center;
     }
-    .dl-list { display: grid; gap: 10px; margin-top: 16px; }
-    .dl-step {
-      display: flex; align-items: center; gap: 10px; font-size: 13px; color: #d4d4d8;
-    }
+    .dl-list { display: grid; gap: 11px; margin-top: 18px; }
+    .dl-step { display: flex; align-items: center; gap: 11px; font-size: 13.5px; color: #d4d4d8; }
     .dl-num {
-      width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
-      background: #232323; border: 1px solid #363636; color: #f4f4f5;
-      display: grid; place-items: center; font-size: 11.5px; font-weight: 700;
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      background: #222222; border: 1px solid #383838; color: #f4f4f5;
+      display: grid; place-items: center; font-size: 12px; font-weight: 700;
       font-family: 'JetBrains Mono', monospace;
     }
     .dl-cards { display: grid; gap: 10px; }
     .dl-alt {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px; border-radius: 10px;
-      background: #141414; border: 1px solid #282828;
-      text-decoration: none; color: var(--text); transition: .15s ease;
+      padding: 13px 16px; border-radius: 11px;
+      background: #141414; border: 1px solid #292929;
+      text-decoration: none; color: var(--text); transition: .18s ease;
     }
-    .dl-alt:hover { border-color: #484848; background: #1c1c1c; }
+    .dl-alt:hover { border-color: #4c4c4c; background: #1d1d1d; transform: translateX(3px); }
     .dl-alt small { display: block; font-size: 11.5px; color: var(--text-muted); }
 
-    /* FAQ */
-    .faq-list { max-width: 780px; margin: 0 auto; display: grid; gap: 10px; }
+    /* Smooth CSS Grid FAQ (Zero text-rotation bug!) */
+    .faq-list { max-width: 800px; margin: 0 auto; display: grid; gap: 10px; }
     .faq-item {
       background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 12px; overflow: hidden;
+      border-radius: 12px; transition: border-color .2s ease;
     }
+    .faq-item.open { border-color: #3f3f46; }
     .faq-q {
       width: 100%; background: none; border: none; color: var(--text);
-      font-family: inherit; font-size: 14px; font-weight: 600;
-      padding: 16px 18px; text-align: left; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
+      font-family: inherit; font-size: 14.5px; font-weight: 600;
+      padding: 17px 20px; text-align: left; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
     }
-    .faq-q span { color: var(--text-muted); transition: transform .2s ease; }
-    .faq-item.open .faq-q span { transform: rotate(45deg); color: var(--white); }
-    .faq-a {
-      max-height: 0; overflow: hidden; transition: max-height .24s ease;
-      padding: 0 18px; color: var(--text-sec); font-size: 13.5px;
+    .faq-plus {
+      font-style: normal; font-size: 18px; line-height: 1; color: var(--text-muted);
+      transition: transform .25s var(--ease), color .2s ease;
+      flex-shrink: 0;
     }
-    .faq-item.open .faq-a { max-height: 180px; padding-bottom: 16px; }
+    .faq-item.open .faq-plus { transform: rotate(45deg); color: var(--white); }
+    .faq-a-wrap {
+      display: grid; grid-template-rows: 0fr;
+      transition: grid-template-rows .28s var(--ease);
+    }
+    .faq-item.open .faq-a-wrap { grid-template-rows: 1fr; }
+    .faq-a-inner { overflow: hidden; }
+    .faq-a { padding: 0 20px 17px; color: var(--text-sec); font-size: 13.5px; }
 
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      padding: 26px 0 38px; margin-top: 40px;
+      padding: 28px 0 42px; margin-top: 40px;
       color: var(--text-muted); font-size: 12.5px;
     }
-    .footer-inner {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .footer-inner a { color: var(--text-sec); text-decoration: none; }
-    .footer-inner a:hover { color: var(--white); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a { color: var(--text-sec); text-decoration: none; transition: color .15s ease; }
+    .footer-links a:hover { color: var(--white); }
 
-    @media (max-width: 900px) {
-      .demo-grid, .download-box { grid-template-columns: 1fr; }
-      .features-grid { grid-template-columns: 1fr 1fr; }
-      .nav-pill { display: none; }
+    @media (max-width: 960px) {
+      .story-grid, .download-box, .app-body { grid-template-columns: 1fr; }
+      .benefits-strip { grid-template-columns: 1fr 1fr; }
+      .benefit-cell:nth-child(2) { border-right: none; }
+      .benefit-cell:nth-child(1), .benefit-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .nav-pill, .float-badge { display: none; }
     }
     @media (max-width: 600px) {
-      .features-grid { grid-template-columns: 1fr; }
-      .compare-wrap { min-height: 260px; }
+      .benefits-strip { grid-template-columns: 1fr; }
+      .benefit-cell { border-right: none; border-bottom: 1px solid var(--border); }
+      .benefit-cell:last-child { border-bottom: none; }
+      .feat-card { flex: 0 0 85%; }
     }
   </style>
 </head>
@@ -340,20 +560,30 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#top">
-        <span class="brand-badge"><img src="./logo.png" alt="DVisual" /></span>
-        <span>DVisual</span>
-      </a>
+      <div class="brand-group">
+        <a class="brand" href="#top">
+          <span class="brand-badge"><img src="./logo.png" alt="DVisual" /></span>
+          <span>DVisual</span>
+        </a>
+        <div class="game-chip">
+          <img src="./assets/rust-game-icon.webp" alt="Rust" />
+          <span>RUST</span>
+        </div>
+      </div>
 
       <nav class="nav-pill">
         <a href="#demo" data-i18n="navDemo">Демо</a>
-        <a href="#features" data-i18n="navFeatures">Возможности</a>
+        <a href="#software" data-i18n="navSoft">Интерфейс</a>
+        <a href="#features" data-i18n="navFeatures">Функции</a>
         <a href="#download" data-i18n="navDownload">Установка</a>
         <a href="#faq">FAQ</a>
       </nav>
 
       <div class="nav-actions">
-        <button class="btn btn-dark btn-sm" id="langBtn" type="button">RU</button>
+        <button class="btn btn-dark btn-sm lang-btn" id="langBtn" type="button">
+          <img id="langFlag" src="./assets/ru.svg" alt="RU" />
+          <span id="langCode">RU</span>
+        </button>
         <a class="btn btn-white btn-sm" href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download data-i18n="navCta">Скачать Installer</a>
       </div>
     </div>
@@ -362,143 +592,255 @@
   <main id="top" class="container">
     <!-- HERO -->
     <section class="hero">
-      <div class="pill-badge">
+      <div class="pill-badge hero-anim hero-anim-1">
         <span class="pill-dot"></span>
-        <span data-i18n="heroBadge">WINDOWS 10/11 · AMD ADL &amp; GAMMA LUT · 0% FPS LOSS</span>
+        <span data-i18n="heroBadge">ENGINE ACTIVE · WINDOWS 10/11 · 0% FPS LOSS</span>
       </div>
 
-      <h1 data-i18n-html="heroTitle">Чистый цвет и ночная видимость <span>без потери FPS</span></h1>
-      <p class="hero-sub" data-i18n="heroSub">
-        Настраивайте яркость, контраст, насыщенность, оттенок и ночное зрение в Rust напрямую через аппаратный драйвер дисплея, сохраняйте профили и включайте кастомный прицел в один клик.
+      <div class="hero-kicker hero-anim hero-anim-2" data-i18n="heroKicker">PRIVATE VISUAL SETUP · RUST</div>
+
+      <h1 class="hero-anim hero-anim-3" data-i18n-html="heroTitle">Чистый визуал.<span>Лучшая видимость в Rust.</span></h1>
+      <p class="hero-sub hero-anim hero-anim-4" data-i18n="heroSub">
+        Аппаратная настройка яркости, контраста, насыщенности, оттенка и ночного зрения через AMD ADL и Gamma LUT без потери FPS, плюс кастомный прицел поверх экрана.
       </p>
 
-      <div class="hero-cta">
+      <div class="hero-cta hero-anim hero-anim-5">
         <a class="btn btn-white" href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"/></svg>
           <span data-i18n="heroDl">Скачать DVisualInstaller.exe</span>
         </a>
-        <a class="btn btn-dark" href="#demo" data-i18n="heroTry">Интерактивное демо</a>
+        <a class="btn btn-dark" href="#demo" data-i18n="heroTry">Смотреть До / После →</a>
         <a class="btn btn-dark" href="https://github.com/yukkayho/DVisual" target="_blank" rel="noopener">GitHub</a>
       </div>
 
-      <div class="hero-meta">
-        <span data-i18n="meta1">v1.0.0 · Автообновление с GitHub</span>
-        <span data-i18n="meta2">Без инжекта и памяти игры</span>
-        <span data-i18n="meta3">Горячие клавиши F8 / F9</span>
+      <div class="hero-meta hero-anim hero-anim-5">
+        <span><i></i> <em data-i18n="meta1" style="font-style:normal;">Windows 10 / 11</em></span>
+        <span><i></i> <em data-i18n="meta2" style="font-style:normal;">Без инжекта в игру</em></span>
+        <span><i></i> <em data-i18n="meta3" style="font-style:normal;">Хоткеи F8 / F9</em></span>
       </div>
     </section>
 
-    <!-- INTERACTIVE BEFORE / AFTER DEMO -->
+    <!-- 2-STEP INTERACTIVE DEMO -->
     <section class="section" id="demo">
-      <div class="section-head">
-        <div class="section-kicker" data-i18n="demoKicker">LIVE FILTER PREVIEW</div>
-        <h2 class="section-title" data-i18n="demoTitle">Посмотрите разницу в реальном времени</h2>
-        <p class="section-sub" data-i18n="demoSub">Переключайте встроенные профили или двигайте ползунки — точно так же меняются цвета на экране.</p>
+      <div class="section-head" data-reveal>
+        <div class="section-kicker" data-i18n="demoKicker">LIVE COMPARISON</div>
+        <h2 class="section-title" data-i18n="demoTitle">Посмотрите разницу в игре</h2>
+        <p class="section-sub" data-i18n="demoSub">Переключайтесь между дневной картинкой и ночным зрением или крутите фильтры вручную.</p>
       </div>
 
-      <div class="demo-grid">
-        <div class="compare-wrap" id="compareWrap">
-          <canvas class="compare-canvas" id="canvasBefore" width="720" height="420"></canvas>
-          <div class="compare-after-mask" id="afterMask">
-            <canvas class="compare-canvas" id="canvasAfter" width="720" height="420"></canvas>
+      <div class="story-card" data-reveal data-delay="1">
+        <div class="story-grid">
+          <div class="compare-wrap" id="compareWrap">
+            <img class="compare-img" id="imgBefore" src="./assets/visuals-before.webp" alt="Before" draggable="false" />
+            <div class="compare-after-layer" id="afterMask">
+              <img class="compare-img" id="imgAfter" src="./assets/visuals-after.webp" alt="After" draggable="false" />
+            </div>
+            <span class="compare-tag tag-before" data-i18n="tagBefore">Обычная игра</span>
+            <span class="compare-tag tag-after">DVisual</span>
+            <div class="compare-divider" id="compareLine"></div>
+            <div class="compare-handle" id="compareHandle">⇆</div>
           </div>
-          <span class="compare-tag tag-before" data-i18n="tagBefore">Обычная игра</span>
-          <span class="compare-tag tag-after">DVisual</span>
-          <div class="compare-divider" id="compareLine"></div>
-          <div class="compare-handle" id="compareHandle">⇆</div>
+
+          <div class="story-right">
+            <div>
+              <div class="story-copy" id="storyCopy">
+                <h3 id="storyHeading">Ваш визуал. Ваши правила.</h3>
+                <div class="story-points">
+                  <div class="story-point"><i></i><span id="sp1">0% потери FPS (AMD ADL / Gamma)</span></div>
+                  <div class="story-point"><i></i><span id="sp2">Мгновенный отклик без перезапуска игры</span></div>
+                  <div class="story-point"><i></i><span id="sp3">Безопасно — без чтения памяти и файлов Rust</span></div>
+                </div>
+              </div>
+
+              <div style="font-size:11.5px;color:#8e8e93;margin-bottom:7px;" data-i18n="presetsLbl">Пресеты</div>
+              <div class="preset-pills" id="presetPills">
+                <button class="preset-btn active" data-preset="default">Original DVisual</button>
+                <button class="preset-btn" data-preset="summer">Summer</button>
+                <button class="preset-btn" data-preset="winter">Winter</button>
+                <button class="preset-btn" data-preset="desert">Desert</button>
+                <button class="preset-btn" data-preset="night">Night Boost</button>
+              </div>
+
+              <div class="live-sliders">
+                <div class="slider-row">
+                  <div class="slider-top"><span data-i18n="slBright">Яркость</span><span class="slider-val" id="valBright">100%</span></div>
+                  <input type="range" id="slBright" min="70" max="155" step="1" value="100" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-top"><span data-i18n="slContrast">Контрастность</span><span class="slider-val" id="valContrast">100%</span></div>
+                  <input type="range" id="slContrast" min="75" max="150" step="1" value="100" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-top"><span data-i18n="slSat">Насыщенность</span><span class="slider-val" id="valSat">100%</span></div>
+                  <input type="range" id="slSat" min="50" max="200" step="1" value="100" />
+                </div>
+              </div>
+            </div>
+
+            <a class="btn btn-white" href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download style="width:100%;" data-i18n="demoBtn">
+              Скачать DVisualInstaller.exe →
+            </a>
+          </div>
         </div>
 
-        <div class="demo-panel">
-          <div>
-            <div style="font-size:12px;color:#8e8e93;margin-bottom:8px;" data-i18n="presetsLbl">Встроенные профили</div>
-            <div class="preset-pills" id="presetPills">
-              <button class="preset-btn" data-preset="custom">Custom</button>
-              <button class="preset-btn" data-preset="summer">Summer</button>
-              <button class="preset-btn" data-preset="winter">Winter</button>
-              <button class="preset-btn" data-preset="desert">Desert</button>
-              <button class="preset-btn active" data-preset="night">Night Vision</button>
+        <div class="story-tabs">
+          <div class="story-tab-list">
+            <button class="story-tab active" data-scene="visuals" type="button">
+              <span data-i18n="tab01">01 Визуал и цвета</span>
+              <span class="tab-bar"></span>
+            </button>
+            <button class="story-tab" data-scene="night" type="button">
+              <span data-i18n="tab02">02 Ночное зрение</span>
+              <span class="tab-bar"></span>
+            </button>
+          </div>
+          <a href="#download" class="btn btn-dark btn-sm" data-i18n="skipBtn">Перейти к скачиванию ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOFTWARE MOCKUP & METRICS (like #visual-software) -->
+    <section class="section" id="software">
+      <div class="section-head" data-reveal>
+        <div class="section-kicker" data-i18n="softKicker">INTERFACE PREVIEW</div>
+        <h2 class="section-title" data-i18n="softTitle">Чистый интерфейс в стиле RustApp</h2>
+        <p class="section-sub" data-i18n="softSub">Лёгкое тёмное приложение со звуками клика, анимированными звёздочками и аппаратным выводом.</p>
+      </div>
+
+      <div class="software-stage" data-reveal data-delay="1">
+        <div class="float-badge fb-1">PRECISE · AMD ADL</div>
+        <div class="float-badge fb-2">1 CLICK PROFILES</div>
+        <div class="float-badge fb-3">● LIVE PREVIEW · 0% FPS LOSS</div>
+
+        <div class="app-mockup">
+          <div class="app-top">
+            <div class="app-top-left">
+              <img src="./logo.png" width="18" height="18" alt="DVisual" />
+              <span>DVisual</span>
+              <span class="app-tab-pill" data-i18n="mockTab1">Фильтры</span>
+              <span class="app-tab-muted" data-i18n="mockTab2">Прицелы</span>
+            </div>
+            <div class="app-status">
+              <span class="pill-dot"></span>
+              <span>AMD HW (0 FPS)</span>
             </div>
           </div>
 
-          <div class="slider-row">
-            <div class="slider-top"><span data-i18n="slBright">Яркость</span><span class="slider-val" id="valBright">+0.18</span></div>
-            <input type="range" id="slBright" min="-0.6" max="0.6" step="0.01" value="0.18" />
-          </div>
-          <div class="slider-row">
-            <div class="slider-top"><span data-i18n="slContrast">Контрастность</span><span class="slider-val" id="valContrast">1.26</span></div>
-            <input type="range" id="slContrast" min="0.5" max="1.8" step="0.01" value="1.26" />
-          </div>
-          <div class="slider-row">
-            <div class="slider-top"><span data-i18n="slSat">Насыщенность</span><span class="slider-val" id="valSat">0.85</span></div>
-            <input type="range" id="slSat" min="0" max="2.4" step="0.01" value="0.85" />
-          </div>
-          <div class="slider-row">
-            <div class="slider-top"><span data-i18n="slNight">Ночное зрение</span><span class="slider-val" id="valNight">2.05</span></div>
-            <input type="range" id="slNight" min="1.0" max="2.5" step="0.01" value="2.05" />
-          </div>
+          <div class="app-body">
+            <div class="mock-side">
+              <div style="font-size:11px;color:#71717a;margin-bottom:2px;" data-i18n="mockBuiltIn">Встроенные профили</div>
+              <div class="mock-prof active"><span>Custom</span><span>☀</span></div>
+              <div class="mock-prof"><span>Summer</span></div>
+              <div class="mock-prof"><span>Winter</span></div>
+              <div class="mock-prof"><span>Desert</span></div>
+              <div class="mock-prof"><span>Night Vision</span></div>
+            </div>
 
-          <a class="btn btn-white" href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download style="width:100%;" data-i18n="demoBtn">
-            Скачать с этими пресетами
-          </a>
+            <div class="mock-center">
+              <div class="mock-card">
+                <div class="mock-card-head"><span data-i18n="mockTone">Свет и тон</span><span style="color:#71717a;font-size:11.5px;">0% FPS</span></div>
+                <div class="mock-bar-row"><span data-i18n="slBright">Яркость</span><div class="mock-track"><div class="mock-fill" style="width:55%;"></div></div><div class="mock-val">+0.10</div></div>
+                <div class="mock-bar-row"><span data-i18n="slContrast">Контрастность</span><div class="mock-track"><div class="mock-fill" style="width:62%;"></div></div><div class="mock-val">1.14</div></div>
+              </div>
+              <div class="mock-card">
+                <div class="mock-card-head"><span data-i18n="mockPal">Насыщенность</span><span style="color:#71717a;font-size:11.5px;">ADL HW</span></div>
+                <div class="mock-bar-row"><span data-i18n="slSat">Насыщенность</span><div class="mock-track"><div class="mock-fill" style="width:72%;"></div></div><div class="mock-val">1.55</div></div>
+                <div class="mock-bar-row"><span>Hue</span><div class="mock-track"><div class="mock-fill rainbow" style="width:100%;"></div></div><div class="mock-val">+0°</div></div>
+              </div>
+            </div>
+
+            <div class="mock-side">
+              <div style="font-weight:700;font-size:13px;" data-i18n="mockHelp">Быстрый старт</div>
+              <div style="font-size:12px;color:#a1a1aa;">✓ AMD HW / Gamma LUT</div>
+              <div style="font-size:12px;color:#a1a1aa;">✓ F8 / F9 Hotkeys</div>
+              <div style="font-size:12px;color:#a1a1aa;">✓ JSON Import / Export</div>
+              <a href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download class="btn btn-white btn-sm" style="margin-top:8px;" data-i18n="mockBtn">Скачать .exe</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="benefits-strip" data-reveal data-delay="2">
+        <div class="benefit-cell">
+          <div class="benefit-num">0%</div>
+          <div class="benefit-lbl" data-i18n="ben1">Потери FPS в игре</div>
+        </div>
+        <div class="benefit-cell">
+          <div class="benefit-num">24/7</div>
+          <div class="benefit-lbl" data-i18n="ben2">Доступ без подписки</div>
+        </div>
+        <div class="benefit-cell">
+          <div class="benefit-num">0</div>
+          <div class="benefit-lbl" data-i18n="ben3">Изменений файлов Rust</div>
+        </div>
+        <div class="benefit-cell">
+          <div class="benefit-num">0</div>
+          <div class="benefit-lbl" data-i18n="ben4">Внедрения в память</div>
         </div>
       </div>
     </section>
 
-    <!-- FEATURES -->
+    <!-- FEATURES CAROUSEL (like #visual-features) -->
     <section class="section" id="features">
-      <div class="section-head">
-        <div class="section-kicker" data-i18n="featKicker">ARCHITECTURE</div>
-        <h2 class="section-title" data-i18n="featTitle">Сделано для игры без фризов</h2>
+      <div class="carousel-head" data-reveal>
+        <div>
+          <div class="section-kicker" data-i18n="featKicker">EVERYTHING YOU NEED</div>
+          <h2 class="section-title" data-i18n="featTitle">Всё для чёткой картинки</h2>
+        </div>
+        <div class="carousel-nav">
+          <button class="carousel-btn" id="carPrev" type="button" aria-label="Previous">←</button>
+          <button class="carousel-btn" id="carNext" type="button" aria-label="Next">→</button>
+        </div>
       </div>
 
-      <div class="features-grid">
-        <div class="feat-card">
-          <div class="feat-icon">⚡</div>
+      <div class="carousel-track" id="carTrack" data-reveal data-delay="1">
+        <article class="feat-card">
+          <div class="feat-top"><div class="feat-icon">⚡</div><span class="feat-meta">01 · HARDWARE</span></div>
           <h3 data-i18n="f1t">0% потери FPS</h3>
-          <p data-i18n="f1d">На видеокартах AMD (ADL) и через аппаратную Gamma LUT фильтры работают прямо на уровне вывода драйвера без перехвата кадров.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">☾</div>
+          <p data-i18n="f1d">Аппаратный вывод через AMD ADL и таблицу гаммы дисплея без блокировки DirectFlip и FreeSync.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-top"><div class="feat-icon">☾</div><span class="feat-meta">02 · NIGHT</span></div>
           <h3 data-i18n="f2t">Ночное зрение</h3>
-          <p data-i18n="f2d">Нелинейная кривая теней мягко вытягивает тёмные кусты, камни и силуэты ночью, не засвечивая небо.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">⌖</div>
+          <p data-i18n="f2d">Нелинейная кривая теней мягко осветляет тёмные углы, тоннели и кусты, не засвечивая небо.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-top"><div class="feat-icon">⌖</div><span class="feat-meta">03 · RETICLE</span></div>
           <h3 data-i18n="f3t">Кастомный прицел</h3>
-          <p data-i18n="f3d">5 стилей прицела поверх экрана, настройка размера, зазора, толщины, обводки и цвета без перехвата кликов мыши.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">⌘</div>
-          <h3 data-i18n="f4t">Глобальные бинды</h3>
-          <p data-i18n="f4d">Назначайте любую клавишу для мгновенного включения фильтров (F8) или прицела (F9) прямо во время игры.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">▤</div>
-          <h3 data-i18n="f5t">Профили и JSON</h3>
-          <p data-i18n="f5d">Встроенные пресеты Summer, Winter, Desert, Night Vision плюс создание, импорт и экспорт своих конфигураций.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">↓</div>
+          <p data-i18n="f3d">5 стилей прицела поверх экрана с настройкой размера, зазора, толщины, цвета и обводки.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-top"><div class="feat-icon">▤</div><span class="feat-meta">04 · PROFILES</span></div>
+          <h3 data-i18n="f4t">Готовые пресеты</h3>
+          <p data-i18n="f4d">Summer, Winter, Desert, Night Vision и сохранение своих профилей с импортом/экспортом в JSON.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-top"><div class="feat-icon">⌘</div><span class="feat-meta">05 · HOTKEYS</span></div>
+          <h3 data-i18n="f5t">Глобальные бинды</h3>
+          <p data-i18n="f5d">Включайте фильтры (F8) или прицел (F9) мгновенно прямо посреди рейда или перестрелки.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-top"><div class="feat-icon">↓</div><span class="feat-meta">06 · GITHUB</span></div>
           <h3 data-i18n="f6t">Умный Installer</h3>
-          <p data-i18n="f6d">Лёгкий установщик сам скачивает актуальную сборку с GitHub, создаёт ярлыки и проверяет обновления.</p>
-        </div>
+          <p data-i18n="f6d">Автоматически скачивает свежую сборку из yukkayho/DVisual, создаёт ярлыки и проверяет обновления.</p>
+        </article>
       </div>
     </section>
 
     <!-- DOWNLOAD -->
     <section class="section" id="download">
-      <div class="download-box">
+      <div class="download-box" data-reveal>
         <div>
           <div class="section-kicker" data-i18n="dlKicker">QUICK INSTALL</div>
           <h2 class="section-title" style="text-align:left;" data-i18n="dlTitle">Установите DVisual за 10 секунд</h2>
           <p style="color:var(--text-sec);font-size:14px;margin-top:8px;" data-i18n="dlSub">
-            Установщик скачивает официальную сборку напрямую из репозитория yukkayho/DVisual.
+            Установщик скачивает официальную сборку напрямую из вашего репозитория yukkayho/DVisual на GitHub.
           </p>
 
           <div class="dl-list">
             <div class="dl-step"><span class="dl-num">1</span><span data-i18n="dlS1">Скачайте и запустите DVisualInstaller.exe</span></div>
-            <div class="dl-step"><span class="dl-num">2</span><span data-i18n="dlS2">Выберите папку установки и ярлыки (права админа не требуются)</span></div>
-            <div class="dl-step"><span class="dl-num">3</span><span data-i18n="dlS3">Нажмите «Установить» — программа скачается с GitHub и запустится сама</span></div>
+            <div class="dl-step"><span class="dl-num">2</span><span data-i18n="dlS2">Выберите папку установки и ярлыки (права администратора не нужны)</span></div>
+            <div class="dl-step"><span class="dl-num">3</span><span data-i18n="dlS3">Нажмите «Установить» — DVisual скачается и запустится автоматически</span></div>
           </div>
         </div>
 
@@ -529,23 +871,39 @@
 
     <!-- FAQ -->
     <section class="section" id="faq">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <div class="section-kicker">FAQ</div>
         <h2 class="section-title" data-i18n="faqTitle">Частые вопросы</h2>
       </div>
 
-      <div class="faq-list">
+      <div class="faq-list" data-reveal data-delay="1">
         <div class="faq-item open">
-          <button class="faq-q" type="button"><span class="q-text" data-i18n="q1">Сажает ли DVisual FPS в Rust?</span><span>+</span></button>
-          <div class="faq-a" data-i18n="a1">Нет. На видеокартах AMD используется аппаратный конвейер ADL драйвера и таблица гаммы дисплея (0% нагрузки на рендер игры).</div>
+          <button class="faq-q" type="button">
+            <span data-i18n="q1">Сажает ли DVisual FPS в Rust?</span>
+            <i class="faq-plus">+</i>
+          </button>
+          <div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a" data-i18n="a1">Нет. На видеокартах AMD используется аппаратный конвейер ADL драйвера и таблица гаммы дисплея — нагрузка на рендер игры равна 0%.</div></div></div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" type="button"><span class="q-text" data-i18n="q2">Трогает ли программа память или файлы игры?</span><span>+</span></button>
-          <div class="faq-a" data-i18n="a2">Нет. DVisual не внедряется в процесс игры, не читает память и работает исключительно через стандартные интерфейсы Windows и видеодрайвера.</div>
+          <button class="faq-q" type="button">
+            <span data-i18n="q2">Безопасно ли это для аккаунта и ПК?</span>
+            <i class="faq-plus">+</i>
+          </button>
+          <div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a" data-i18n="a2">Да. DVisual не внедряется в процесс игры, не читает память и не изменяет файлы Rust — используются только штатные API драйвера и Windows.</div></div></div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" type="button"><span class="q-text" data-i18n="q3">Как сбросить цвета обратно?</span><span>+</span></button>
-          <div class="faq-a" data-i18n="a3">Нажмите горячую клавишу (по умолчанию F8), кнопку питания в шапке или закройте программу — исходная гамма и настройки экрана восстанавливаются автоматически.</div>
+          <button class="faq-q" type="button">
+            <span data-i18n="q3">Как быстро вернуть обычные цвета?</span>
+            <i class="faq-plus">+</i>
+          </button>
+          <div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a" data-i18n="a3">Нажмите горячую клавишу (по умолчанию F8), кнопку питания в шапке или закройте программу — исходные цвета и гамма восстанавливаются автоматически.</div></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span data-i18n="q4">Какие системы поддерживаются?</span>
+            <i class="faq-plus">+</i>
+          </button>
+          <div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a" data-i18n="a4">Windows 10 и Windows 11 (x64). Для запуска требуется установленный .NET 6 Desktop Runtime.</div></div></div>
         </div>
       </div>
     </section>
@@ -553,7 +911,7 @@
     <footer>
       <div class="footer-inner">
         <span>© 2026 DVisual · DHUB Visual</span>
-        <div style="display:flex;gap:16px;">
+        <div class="footer-links">
           <a href="https://github.com/yukkayho/DVisual" target="_blank" rel="noopener">GitHub Repository</a>
           <a href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download data-i18n="footDl">Скачать Installer</a>
         </div>
@@ -562,16 +920,27 @@
   </main>
 
   <script>
-    // Preloader
+    // Preloader fade out
     window.addEventListener('load', () => {
-      setTimeout(() => document.getElementById('preloader').classList.add('done'), 420);
+      setTimeout(() => document.getElementById('preloader').classList.add('done'), 380);
     });
 
-    // Animated Starfield Canvas
+    // Smooth Scroll Reveal via IntersectionObserver
+    const revealObs = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObs.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el));
+
+    // Lightweight Starfield Canvas (pauses when tab is hidden)
     (function initStars() {
       const c = document.getElementById('starfield');
       const ctx = c.getContext('2d');
-      let w = 0, h = 0;
+      let w = 0, h = 0, raf = 0;
       const stars = [];
       function resize() {
         w = c.width = window.innerWidth;
@@ -579,163 +948,118 @@
       }
       resize();
       window.addEventListener('resize', resize);
-      for (let i = 0; i < 72; i++) {
+      for (let i = 0; i < 65; i++) {
         stars.push({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
           r: 0.7 + Math.random() * 1.4,
-          vx: -0.06 - Math.random() * 0.14,
-          vy: -0.10 - Math.random() * 0.18,
+          vx: -0.05 - Math.random() * 0.12,
+          vy: -0.09 - Math.random() * 0.16,
           phase: Math.random() * Math.PI * 2,
-          spd: 0.015 + Math.random() * 0.03
+          spd: 0.015 + Math.random() * 0.028
         });
       }
       function loop() {
-        ctx.clearRect(0, 0, w, h);
-        for (const s of stars) {
-          s.x += s.vx; s.y += s.vy; s.phase += s.spd;
-          if (s.x < -5) s.x = w + 5;
-          if (s.y < -5) s.y = h + 5;
-          const a = 0.08 + ((Math.sin(s.phase) + 1) * 0.5) * 0.45;
-          ctx.fillStyle = `rgba(244,244,245,${a.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
+        if (!document.hidden) {
+          ctx.clearRect(0, 0, w, h);
+          for (const s of stars) {
+            s.x += s.vx; s.y += s.vy; s.phase += s.spd;
+            if (s.x < -5) s.x = w + 5;
+            if (s.y < -5) s.y = h + 5;
+            const a = 0.08 + ((Math.sin(s.phase) + 1) * 0.5) * 0.44;
+            ctx.fillStyle = `rgba(244,244,245,${a.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
-        requestAnimationFrame(loop);
+        raf = requestAnimationFrame(loop);
       }
       loop();
     })();
 
-    // Render atmospheric twilight forest/base scene on Before & After canvases
-    const cBefore = document.getElementById('canvasBefore');
-    const cAfter = document.getElementById('canvasAfter');
-    const ctxB = cBefore.getContext('2d');
-    const ctxA = cAfter.getContext('2d');
-
-    function drawBaseScene(ctx) {
-      const w = 720, h = 420;
-      // Dark night/dusk sky
-      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
-      sky.addColorStop(0, '#070a10');
-      sky.addColorStop(0.55, '#101822');
-      sky.addColorStop(1, '#182127');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, w, h);
-
-      // Faint moon glow
-      const moon = ctx.createRadialGradient(540, 88, 6, 540, 88, 130);
-      moon.addColorStop(0, 'rgba(180,200,220,0.38)');
-      moon.addColorStop(1, 'rgba(16,24,34,0)');
-      ctx.fillStyle = moon;
-      ctx.fillRect(0, 0, w, h);
-
-      // Far mountains
-      ctx.fillStyle = '#0d141b';
-      ctx.beginPath();
-      ctx.moveTo(0, 260);
-      ctx.lineTo(120, 185); ctx.lineTo(250, 230); ctx.lineTo(390, 165);
-      ctx.lineTo(540, 215); ctx.lineTo(660, 175); ctx.lineTo(720, 220);
-      ctx.lineTo(720, 420); ctx.lineTo(0, 420); ctx.closePath(); ctx.fill();
-
-      // Ground terrain
-      const grd = ctx.createLinearGradient(0, 240, 0, h);
-      grd.addColorStop(0, '#101815');
-      grd.addColorStop(1, '#080c0a');
-      ctx.fillStyle = grd;
-      ctx.fillRect(0, 245, w, h - 245);
-
-      // Cabin / Base silhouette in the shadows
-      ctx.fillStyle = '#15181b';
-      ctx.fillRect(285, 210, 118, 64);
-      ctx.fillStyle = '#1d2226';
-      ctx.beginPath(); ctx.moveTo(275, 210); ctx.lineTo(344, 178); ctx.lineTo(412, 210); ctx.closePath(); ctx.fill();
-      // Subtle warm torch / furnace slit
-      ctx.fillStyle = '#8b4e24';
-      ctx.fillRect(322, 235, 16, 18);
-
-      // Hidden player silhouette near rock on left
-      ctx.fillStyle = '#13171a';
-      ctx.beginPath(); ctx.ellipse(170, 286, 28, 18, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#171c20';
-      ctx.fillRect(194, 248, 13, 32);
-      ctx.beginPath(); ctx.arc(200.5, 242, 6.5, 0, Math.PI * 2); ctx.fill();
-
-      // Pine tree silhouettes
-      const trees = [[42,320,95],[88,310,120],[135,330,85],[465,315,115],[520,330,95],[610,310,125],[672,330,105]];
-      for (const [tx, ty, th] of trees) {
-        ctx.fillStyle = '#090e0c';
-        ctx.beginPath();
-        ctx.moveTo(tx, ty - th);
-        ctx.lineTo(tx - th * 0.28, ty);
-        ctx.lineTo(tx + th * 0.28, ty);
-        ctx.closePath(); ctx.fill();
-      }
-    }
-
-    drawBaseScene(ctxB);
-
-    const presets = {
-      custom: { b: 0.00, c: 1.00, s: 1.00, n: 1.00 },
-      summer: { b: 0.08, c: 1.15, s: 1.55, n: 1.08 },
-      winter: { b: 0.12, c: 1.18, s: 0.85, n: 1.18 },
-      desert: { b: 0.06, c: 1.22, s: 1.32, n: 1.05 },
-      night:  { b: 0.18, c: 1.26, s: 0.85, n: 2.05 }
-    };
+    // Real WebP Scene Switching (01 Visuals / 02 Night Vision) + GPU Filter Sliders
+    const imgBefore = document.getElementById('imgBefore');
+    const imgAfter = document.getElementById('imgAfter');
+    const storyCopy = document.getElementById('storyCopy');
+    const storyHeading = document.getElementById('storyHeading');
+    const sp1 = document.getElementById('sp1');
+    const sp2 = document.getElementById('sp2');
+    const sp3 = document.getElementById('sp3');
 
     const slB = document.getElementById('slBright');
     const slC = document.getElementById('slContrast');
     const slS = document.getElementById('slSat');
-    const slN = document.getElementById('slNight');
 
-    function renderAfter() {
-      const b = parseFloat(slB.value);
-      const c = parseFloat(slC.value);
-      const s = parseFloat(slS.value);
-      const n = parseFloat(slN.value);
+    let curScene = 'visuals';
+    let curLang = 'ru';
 
-      document.getElementById('valBright').textContent = (b >= 0 ? '+' : '') + b.toFixed(2);
-      document.getElementById('valContrast').textContent = c.toFixed(2);
-      document.getElementById('valSat').textContent = s.toFixed(2);
-      document.getElementById('valNight').textContent = n.toFixed(2);
-
-      // Draw base then apply pixel-level gamma + brightness/contrast/sat approximation
-      ctxA.drawImage(cBefore, 0, 0);
-      const img = ctxA.getImageData(0, 0, 720, 420);
-      const d = img.data;
-      const amt = Math.max(0, n - 1.0);
-      const invGamma = 1.0 / (1.0 + amt * 1.15);
-      const lift = amt * 0.045;
-
-      for (let i = 0; i < d.length; i += 4) {
-        let r = d[i] / 255, g = d[i+1] / 255, bl = d[i+2] / 255;
-        // Night gamma lift
-        if (amt > 0.005) {
-          r = Math.min(1, Math.pow(r, invGamma) + lift * (1 - r));
-          g = Math.min(1, Math.pow(g, invGamma) + lift * (1 - g) + amt * 0.02);
-          bl = Math.min(1, Math.pow(bl, invGamma) + lift * (1 - bl));
-        }
-        // Contrast + brightness
-        r = (r - 0.5) * c + 0.5 + b * 0.45;
-        g = (g - 0.5) * c + 0.5 + b * 0.45;
-        bl = (bl - 0.5) * c + 0.5 + b * 0.45;
-        // Saturation
-        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-        r = lum + (r - lum) * s;
-        g = lum + (g - lum) * s;
-        bl = lum + (bl - lum) * s;
-
-        d[i] = Math.max(0, Math.min(255, r * 255));
-        d[i+1] = Math.max(0, Math.min(255, g * 255));
-        d[i+2] = Math.max(0, Math.min(255, bl * 255));
+    const scenes = {
+      visuals: {
+        before: './assets/visuals-before.webp',
+        after: './assets/visuals-after.webp',
+        ru: { h: 'Ваш визуал. Ваши правила.', p1: '0% потери FPS (AMD ADL / Gamma)', p2: 'Мгновенный отклик без перезапуска игры', p3: 'Безопасно — без чтения памяти и файлов Rust' },
+        en: { h: 'Your visuals. Your rules.', p1: '0% FPS loss (AMD ADL / Gamma)', p2: 'Real-time tuning without restarting Rust', p3: 'Safe — zero game file or memory interaction' }
+      },
+      night: {
+        before: './assets/night-before.webp',
+        after: './assets/night-after.webp',
+        ru: { h: 'Ночное зрение.', p1: 'Чёткая видимость в темноте и тоннелях', p2: 'Нелинейная кривая гаммы без засвета неба', p3: 'Включение и выключение по одной кнопке F8' },
+        en: { h: 'Night Vision.', p1: 'Clear visibility in dark tunnels & shadows', p2: 'Nonlinear gamma lift without blowing out highlights', p3: 'Instant on/off toggle anytime via F8' }
       }
-      ctxA.putImageData(img, 0, 0);
+    };
+
+    const presets = {
+      default: { b: 100, c: 100, s: 100 },
+      summer:  { b: 108, c: 112, s: 145 },
+      winter:  { b: 114, c: 116, s: 82  },
+      desert:  { b: 106, c: 120, s: 128 },
+      night:   { b: 126, c: 118, s: 90  }
+    };
+
+    function applyGpuFilter() {
+      const b = slB.value, c = slC.value, s = slS.value;
+      document.getElementById('valBright').textContent = b + '%';
+      document.getElementById('valContrast').textContent = c + '%';
+      document.getElementById('valSat').textContent = s + '%';
+      imgAfter.style.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
     }
 
-    [slB, slC, slS, slN].forEach(el => el.addEventListener('input', () => {
+    function setScene(key) {
+      curScene = key;
+      const sc = scenes[key];
+      imgBefore.style.opacity = '0.35';
+      imgAfter.style.opacity = '0.35';
+      storyCopy.classList.add('fading');
+
+      setTimeout(() => {
+        imgBefore.src = sc.before;
+        imgAfter.src = sc.after;
+        const txt = sc[curLang];
+        storyHeading.textContent = txt.h;
+        sp1.textContent = txt.p1;
+        sp2.textContent = txt.p2;
+        sp3.textContent = txt.p3;
+
+        imgBefore.style.opacity = '1';
+        imgAfter.style.opacity = '1';
+        storyCopy.classList.remove('fading');
+      }, 170);
+
+      document.querySelectorAll('.story-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.scene === key);
+      });
+    }
+
+    document.querySelectorAll('.story-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.scene !== curScene) setScene(tab.dataset.scene);
+      });
+    });
+
+    [slB, slC, slS].forEach(el => el.addEventListener('input', () => {
       document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector('[data-preset="custom"]').classList.add('active');
-      renderAfter();
+      applyGpuFilter();
     }));
 
     document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -743,31 +1067,49 @@
         document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const p = presets[btn.dataset.preset];
-        slB.value = p.b; slC.value = p.c; slS.value = p.s; slN.value = p.n;
-        renderAfter();
+        slB.value = p.b; slC.value = p.c; slS.value = p.s;
+        applyGpuFilter();
       });
     });
+    applyGpuFilter();
 
-    renderAfter();
-
-    // Before/After drag handle
+    // Smooth Pointer-Captured Before/After Drag Slider
     const wrap = document.getElementById('compareWrap');
     const mask = document.getElementById('afterMask');
     const line = document.getElementById('compareLine');
     const handle = document.getElementById('compareHandle');
     let dragging = false;
+
     function setSplit(clientX) {
       const rect = wrap.getBoundingClientRect();
-      const pct = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+      const pct = Math.max(3, Math.min(97, ((clientX - rect.left) / rect.width) * 100));
       mask.style.clipPath = `inset(0 0 0 ${pct}%)`;
       line.style.left = pct + '%';
       handle.style.left = pct + '%';
     }
-    wrap.addEventListener('pointerdown', e => { dragging = true; setSplit(e.clientX); });
-    window.addEventListener('pointermove', e => { if (dragging) setSplit(e.clientX); });
-    window.addEventListener('pointerup', () => { dragging = false; });
+    wrap.addEventListener('pointerdown', e => {
+      dragging = true;
+      wrap.classList.add('is-dragging');
+      wrap.setPointerCapture(e.pointerId);
+      setSplit(e.clientX);
+    });
+    wrap.addEventListener('pointermove', e => { if (dragging) setSplit(e.clientX); });
+    wrap.addEventListener('pointerup', e => {
+      dragging = false;
+      wrap.classList.remove('is-dragging');
+      try { wrap.releasePointerCapture(e.pointerId); } catch {}
+    });
+    wrap.addEventListener('pointercancel', () => {
+      dragging = false;
+      wrap.classList.remove('is-dragging');
+    });
 
-    // FAQ accordion
+    // Features Carousel Buttons
+    const track = document.getElementById('carTrack');
+    document.getElementById('carPrev').addEventListener('click', () => track.scrollBy({ left: -330, behavior: 'smooth' }));
+    document.getElementById('carNext').addEventListener('click', () => track.scrollBy({ left: 330, behavior: 'smooth' }));
+
+    // FAQ Accordion
     document.querySelectorAll('.faq-q').forEach(q => {
       q.addEventListener('click', () => q.parentElement.classList.toggle('open'));
     });
@@ -775,76 +1117,93 @@
     // RU / EN Localization
     const i18n = {
       ru: {
-        navDemo: 'Демо', navFeatures: 'Возможности', navDownload: 'Установка', navCta: 'Скачать Installer',
-        heroBadge: 'WINDOWS 10/11 · AMD ADL & GAMMA LUT · 0% FPS LOSS',
-        heroTitle: 'Чистый цвет и ночная видимость <span>без потери FPS</span>',
-        heroSub: 'Настраивайте яркость, контраст, насыщенность, оттенок и ночное зрение в Rust напрямую через аппаратный драйвер дисплея, сохраняйте профили и включайте кастомный прицел в один клик.',
-        heroDl: 'Скачать DVisualInstaller.exe', heroTry: 'Интерактивное демо',
-        meta1: 'v1.0.0 · Автообновление с GitHub', meta2: 'Без инжекта и памяти игры', meta3: 'Горячие клавиши F8 / F9',
-        demoKicker: 'ЖИВОЕ ПРЕВЬЮ ФИЛЬТРОВ', demoTitle: 'Посмотрите разницу в реальном времени',
-        demoSub: 'Переключайте встроенные профили или двигайте ползунки — точно так же меняются цвета на экране.',
-        tagBefore: 'Обычная игра', presetsLbl: 'Встроенные профили',
-        slBright: 'Яркость', slContrast: 'Контрастность', slSat: 'Насыщенность', slNight: 'Ночное зрение',
-        demoBtn: 'Скачать с этими пресетами',
-        featKicker: 'АРХИТЕКТУРА', featTitle: 'Сделано для игры без фризов',
-        f1t: '0% потери FPS', f1d: 'На видеокартах AMD (ADL) и через аппаратную Gamma LUT фильтры работают прямо на уровне вывода драйвера без перехвата кадров.',
-        f2t: 'Ночное зрение', f2d: 'Нелинейная кривая теней мягко вытягивает тёмные кусты, камни и силуэты ночью, не засвечивая небо.',
-        f3t: 'Кастомный прицел', f3d: '5 стилей прицела поверх экрана, настройка размера, зазора, толщины, обводки и цвета без перехвата кликов мыши.',
-        f4t: 'Глобальные бинды', f4d: 'Назначайте любую клавишу для мгновенного включения фильтров (F8) или прицела (F9) прямо во время игры.',
-        f5t: 'Профили и JSON', f5d: 'Встроенные пресеты Summer, Winter, Desert, Night Vision плюс создание, импорт и экспорт своих конфигураций.',
-        f6t: 'Умный Installer', f6d: 'Лёгкий установщик сам скачивает актуальную сборку с GitHub, создаёт ярлыки и проверяет обновления.',
+        navDemo: 'Демо', navSoft: 'Интерфейс', navFeatures: 'Функции', navDownload: 'Установка', navCta: 'Скачать Installer',
+        heroBadge: 'ENGINE ACTIVE · WINDOWS 10/11 · 0% FPS LOSS',
+        heroKicker: 'PRIVATE VISUAL SETUP · RUST',
+        heroTitle: 'Чистый визуал.<span>Лучшая видимость в Rust.</span>',
+        heroSub: 'Аппаратная настройка яркости, контраста, насыщенности, оттенка и ночного зрения через AMD ADL и Gamma LUT без потери FPS, плюс кастомный прицел поверх экрана.',
+        heroDl: 'Скачать DVisualInstaller.exe', heroTry: 'Смотреть До / После →',
+        meta1: 'Windows 10 / 11', meta2: 'Без инжекта в игру', meta3: 'Хоткеи F8 / F9',
+        demoKicker: 'ЖИВОЕ СРАВНЕНИЕ', demoTitle: 'Посмотрите разницу в игре',
+        demoSub: 'Переключайтесь между дневной картинкой и ночным зрением или крутите фильтры вручную.',
+        tagBefore: 'Обычная игра', presetsLbl: 'Пресеты',
+        slBright: 'Яркость', slContrast: 'Контрастность', slSat: 'Насыщенность',
+        demoBtn: 'Скачать DVisualInstaller.exe →',
+        tab01: '01 Визуал и цвета', tab02: '02 Ночное зрение', skipBtn: 'Перейти к скачиванию ↓',
+        softKicker: 'ОБЗОР ИНТЕРФЕЙСА', softTitle: 'Чистый интерфейс в стиле RustApp',
+        softSub: 'Лёгкое тёмное приложение со звуками клика, анимированными звёздочками и аппаратным выводом.',
+        mockTab1: 'Фильтры', mockTab2: 'Прицелы', mockBuiltIn: 'Встроенные профили',
+        mockTone: 'Свет и тон', mockPal: 'Насыщенность', mockHelp: 'Быстрый старт', mockBtn: 'Скачать .exe',
+        ben1: 'Потери FPS в игре', ben2: 'Доступ без подписки', ben3: 'Изменений файлов Rust', ben4: 'Внедрения в память',
+        featKicker: 'ВОЗМОЖНОСТИ', featTitle: 'Всё для чёткой картинки',
+        f1t: '0% потери FPS', f1d: 'Аппаратный вывод через AMD ADL и таблицу гаммы дисплея без блокировки DirectFlip и FreeSync.',
+        f2t: 'Ночное зрение', f2d: 'Нелинейная кривая теней мягко осветляет тёмные углы, тоннели и кусты, не засвечивая небо.',
+        f3t: 'Кастомный прицел', f3d: '5 стилей прицела поверх экрана с настройкой размера, зазора, толщины, цвета и обводки.',
+        f4t: 'Готовые пресеты', f4d: 'Summer, Winter, Desert, Night Vision и сохранение своих профилей с импортом/экспортом в JSON.',
+        f5t: 'Глобальные бинды', f5d: 'Включайте фильтры (F8) или прицел (F9) мгновенно посреди перестрелки.',
+        f6t: 'Умный Installer', f6d: 'Автоматически скачивает свежую сборку из yukkayho/DVisual, создаёт ярлыки и проверяет обновления.',
         dlKicker: 'БЫСТРАЯ УСТАНОВКА', dlTitle: 'Установите DVisual за 10 секунд',
-        dlSub: 'Установщик скачивает официальную сборку напрямую из репозитория yukkayho/DVisual.',
+        dlSub: 'Установщик скачивает официальную сборку напрямую из вашего репозитория yukkayho/DVisual на GitHub.',
         dlS1: 'Скачайте и запустите DVisualInstaller.exe',
-        dlS2: 'Выберите папку установки и ярлыки (права админа не требуются)',
-        dlS3: 'Нажмите «Установить» — программа скачается с GitHub и запустится сама',
+        dlS2: 'Выберите папку установки и ярлыки (права администратора не нужны)',
+        dlS3: 'Нажмите «Установить» — DVisual скачается и запустится автоматически',
         dlMainBtn: 'Скачать DVisualInstaller.exe',
         dlZipSub: 'Архив с программой без установщика', dlExeSub: 'Прямой исполняемый файл',
         faqTitle: 'Частые вопросы',
-        q1: 'Сажает ли DVisual FPS в Rust?', a1: 'Нет. На видеокартах AMD используется аппаратный конвейер ADL драйвера и таблица гаммы дисплея (0% нагрузки на рендер игры).',
-        q2: 'Трогает ли программа память или файлы игры?', a2: 'Нет. DVisual не внедряется в процесс игры, не читает память и работает исключительно через стандартные интерфейсы Windows и видеодрайвера.',
-        q3: 'Как сбросить цвета обратно?', a3: 'Нажмите горячую клавишу (по умолчанию F8), кнопку питания в шапке или закройте программу — исходная гамма и настройки экрана восстанавливаются автоматически.',
+        q1: 'Сажает ли DVisual FPS в Rust?', a1: 'Нет. На видеокартах AMD используется аппаратный конвейер ADL драйвера и таблица гаммы дисплея — нагрузка на рендер игры равна 0%.',
+        q2: 'Безопасно ли это для аккаунта и ПК?', a2: 'Да. DVisual не внедряется в процесс игры, не читает память и не изменяет файлы Rust — используются только штатные API драйвера и Windows.',
+        q3: 'Как быстро вернуть обычные цвета?', a3: 'Нажмите горячую клавишу (по умолчанию F8), кнопку питания в шапке или закройте программу — исходные цвета и гамма восстанавливаются автоматически.',
+        q4: 'Какие системы поддерживаются?', a4: 'Windows 10 и Windows 11 (x64). Для запуска требуется установленный .NET 6 Desktop Runtime.',
         footDl: 'Скачать Installer'
       },
       en: {
-        navDemo: 'Demo', navFeatures: 'Features', navDownload: 'Download', navCta: 'Download Installer',
-        heroBadge: 'WINDOWS 10/11 · AMD ADL & GAMMA LUT · 0% FPS LOSS',
-        heroTitle: 'Crisp colors &amp; night visibility <span>with zero FPS loss</span>',
-        heroSub: 'Tune brightness, contrast, saturation, hue and night visibility in Rust directly through your GPU display pipeline, save profiles and toggle a custom crosshair overlay.',
-        heroDl: 'Download DVisualInstaller.exe', heroTry: 'Interactive Demo',
-        meta1: 'v1.0.0 · GitHub Auto-Updates', meta2: 'No game injection or memory reads', meta3: 'Global hotkeys F8 / F9',
-        demoKicker: 'LIVE FILTER PREVIEW', demoTitle: 'See the difference in real time',
-        demoSub: 'Switch built-in presets or drag the sliders to preview how DVisual transforms dark visibility.',
-        tagBefore: 'Default game', presetsLbl: 'Built-in profiles',
-        slBright: 'Brightness', slContrast: 'Contrast', slSat: 'Saturation', slNight: 'Night Vision',
-        demoBtn: 'Download with these presets',
-        featKicker: 'ARCHITECTURE', featTitle: 'Built for zero-overhead gaming',
-        f1t: '0% FPS Loss', f1d: 'Runs directly via AMD ADL display hardware and GDI32 Gamma LUT without hooking frames or blocking DirectFlip.',
-        f2t: 'Night Vision', f2d: 'Nonlinear shadow curve lifts dark foliage, rocks and silhouettes without blowing out bright sky.',
-        f3t: 'Custom Crosshair', f3d: '5 click-through reticle styles with customizable size, gap, thickness, outline and color.',
-        f4t: 'Global Hotkeys', f4d: 'Bind any key to toggle filters (F8) or crosshair overlay (F9) anytime while in-game.',
-        f5t: 'Profiles & JSON', f5d: 'Includes Summer, Winter, Desert, Night Vision presets plus custom profile creation, import and export.',
-        f6t: 'Smart Installer', f6d: 'Lightweight installer fetches the latest build from GitHub, creates shortcuts and checks for updates.',
+        navDemo: 'Demo', navSoft: 'Software', navFeatures: 'Features', navDownload: 'Download', navCta: 'Download Installer',
+        heroBadge: 'ENGINE ACTIVE · WINDOWS 10/11 · 0% FPS LOSS',
+        heroKicker: 'PRIVATE VISUAL SETUP · RUST',
+        heroTitle: 'Clean visuals.<span>Better Rust visibility.</span>',
+        heroSub: 'Hardware brightness, contrast, saturation, hue and night visibility via AMD ADL & Gamma LUT with zero FPS loss, plus a click-through custom crosshair overlay.',
+        heroDl: 'Download DVisualInstaller.exe', heroTry: 'View Before / After →',
+        meta1: 'Windows 10 / 11', meta2: 'Zero game injection', meta3: 'Hotkeys F8 / F9',
+        demoKicker: 'LIVE COMPARISON', demoTitle: 'See the difference in-game',
+        demoSub: 'Switch between daytime visuals and night vision or tune the sliders live.',
+        tagBefore: 'Default game', presetsLbl: 'Presets',
+        slBright: 'Brightness', slContrast: 'Contrast', slSat: 'Saturation',
+        demoBtn: 'Download DVisualInstaller.exe →',
+        tab01: '01 Visuals & Color', tab02: '02 Night Vision', skipBtn: 'Go to Download ↓',
+        softKicker: 'INTERFACE PREVIEW', softTitle: 'Clean RustApp-inspired interface',
+        softSub: 'Minimalist dark desktop app with subtle UI sounds, animated starfield and hardware color output.',
+        mockTab1: 'Filters', mockTab2: 'Crosshairs', mockBuiltIn: 'Built-in profiles',
+        mockTone: 'Light and tone', mockPal: 'Saturation', mockHelp: 'Quick Start', mockBtn: 'Download .exe',
+        ben1: 'FPS loss in-game', ben2: 'Free access anytime', ben3: 'Rust file changes', ben4: 'Memory modifications',
+        featKicker: 'FEATURES', featTitle: 'Everything for a sharper image',
+        f1t: '0% FPS Loss', f1d: 'Runs directly via AMD ADL display hardware and display gamma LUT without blocking DirectFlip.',
+        f2t: 'Night Vision', f2d: 'Nonlinear shadow curve lifts dark tunnels, bushes and corners without blowing out the sky.',
+        f3t: 'Custom Crosshair', f3d: '5 click-through reticle styles with customizable size, gap, thickness, color and outline.',
+        f4t: 'Ready Presets', f4d: 'Summer, Winter, Desert, Night Vision plus custom profile saving and JSON import/export.',
+        f5t: 'Global Hotkeys', f5d: 'Toggle filters (F8) or crosshair overlay (F9) instantly in the middle of a fight.',
+        f6t: 'Smart Installer', f6d: 'Automatically downloads the latest build from yukkayho/DVisual, creates shortcuts and checks updates.',
         dlKicker: 'QUICK INSTALL', dlTitle: 'Install DVisual in 10 seconds',
-        dlSub: 'The installer downloads the official release directly from yukkayho/DVisual on GitHub.',
-        dlS1: 'Download and run DVisualInstaller.exe',
-        dlS2: 'Pick an install folder and shortcuts (no admin rights needed)',
-        dlS3: 'Click Install — DVisual downloads from GitHub and launches automatically',
+        dlSub: 'The installer fetches the official build directly from yukkayho/DVisual on GitHub.',
+        dlS1: 'Download and launch DVisualInstaller.exe',
+        dlS2: 'Pick your install folder and shortcuts (no admin required)',
+        dlS3: 'Click Install — DVisual downloads and launches automatically',
         dlMainBtn: 'Download DVisualInstaller.exe',
         dlZipSub: 'Portable archive without installer', dlExeSub: 'Direct standalone executable',
         faqTitle: 'Frequently Asked Questions',
-        q1: 'Does DVisual lower FPS in Rust?', a1: 'No. On AMD GPUs it uses the hardware ADL display pipeline and display gamma LUT (0% rendering overhead).',
-        q2: 'Does it inject into or modify the game?', a2: 'No. DVisual never injects into game processes or reads game memory; it uses standard Windows and GPU driver APIs.',
-        q3: 'How do I restore original colors?', a3: 'Press your hotkey (default F8), the top-bar power button, or exit the app — original display gamma is restored automatically.',
+        q1: 'Does DVisual reduce FPS in Rust?', a1: 'No. On AMD GPUs it uses the hardware ADL display pipeline and display gamma LUT — 0% rendering overhead.',
+        q2: 'Is it safe for my account and PC?', a2: 'Yes. DVisual never injects into the game process, reads memory or modifies Rust files — it uses standard Windows & GPU APIs.',
+        q3: 'How do I restore default colors?', a3: 'Press your hotkey (default F8), click the top-bar power button or exit the app — original display gamma is restored automatically.',
+        q4: 'Which OS versions are supported?', a4: 'Windows 10 and Windows 11 (x64) with .NET 6 Desktop Runtime.',
         footDl: 'Download Installer'
       }
     };
 
-    let curLang = 'ru';
-    const langBtn = document.getElementById('langBtn');
-    langBtn.addEventListener('click', () => {
+    document.getElementById('langBtn').addEventListener('click', () => {
       curLang = curLang === 'ru' ? 'en' : 'ru';
-      langBtn.textContent = curLang.toUpperCase();
+      document.documentElement.lang = curLang;
+      document.getElementById('langCode').textContent = curLang.toUpperCase();
+      document.getElementById('langFlag').src = curLang === 'ru' ? './assets/ru.svg' : './assets/gb.svg';
+
       const dict = i18n[curLang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
@@ -854,6 +1213,11 @@
         const k = el.getAttribute('data-i18n-html');
         if (dict[k]) el.innerHTML = dict[k];
       });
+      const txt = scenes[curScene][curLang];
+      storyHeading.textContent = txt.h;
+      sp1.textContent = txt.p1;
+      sp2.textContent = txt.p2;
+      sp3.textContent = txt.p3;
     });
   </script>
 </body>
