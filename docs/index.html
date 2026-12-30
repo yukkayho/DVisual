@@ -608,7 +608,7 @@
 
       <h1 class="hero-anim hero-anim-3" data-i18n-html="heroTitle">Чистый визуал.<span>Лучшая видимость в Rust.</span></h1>
       <p class="hero-sub hero-anim hero-anim-4" data-i18n="heroSub">
-        Аппаратная настройка яркости, контраста, насыщенности, оттенка и ночного зрения через AMD ADL и Gamma LUT без потери FPS, плюс кастомный прицел поверх экрана.
+        Аппаратная настройка яркости, контраста, насыщенности, оттенка и ночного зрения через AMD ADL, NVIDIA NVAPI и Gamma LUT без потери FPS, плюс кастомный прицел поверх экрана.
       </p>
 
       <div class="hero-cta hero-anim hero-anim-5">
@@ -661,7 +661,7 @@
               <div class="story-copy" id="storyCopy">
                 <h3 id="storyHeading">Ваш визуал. Ваши правила.</h3>
                 <div class="story-points">
-                  <div class="story-point"><i></i><span id="sp1">0% потери FPS (AMD ADL / Gamma)</span></div>
+                  <div class="story-point"><i></i><span id="sp1">0% потери FPS (AMD ADL / NVIDIA NVAPI / Gamma)</span></div>
                   <div class="story-point"><i></i><span id="sp2">Мгновенный отклик без перезапуска игры</span></div>
                   <div class="story-point"><i></i><span id="sp3">Безопасно — без чтения памяти и файлов Rust</span></div>
                 </div>
@@ -723,7 +723,7 @@
       </div>
 
       <div class="software-stage" data-reveal data-delay="1">
-        <div class="float-badge fb-1">PRECISE · AMD ADL</div>
+        <div class="float-badge fb-1">PRECISE · AMD &amp; NVIDIA</div>
         <div class="float-badge fb-2">1 CLICK PROFILES</div>
         <div class="float-badge fb-3">● LIVE PREVIEW · 0% FPS LOSS</div>
 
@@ -737,7 +737,7 @@
             </div>
             <div class="app-status">
               <span class="pill-dot"></span>
-              <span>AMD HW (0 FPS)</span>
+              <span>GPU HW (0 FPS)</span>
             </div>
           </div>
 
@@ -758,7 +758,7 @@
                 <div class="mock-bar-row"><span data-i18n="slContrast">Контрастность</span><div class="mock-track"><div class="mock-fill" style="width:62%;"></div></div><div class="mock-val">1.14</div></div>
               </div>
               <div class="mock-card">
-                <div class="mock-card-head"><span data-i18n="mockPal">Насыщенность</span><span style="color:#71717a;font-size:11.5px;">ADL HW</span></div>
+                <div class="mock-card-head"><span data-i18n="mockPal">Насыщенность</span><span style="color:#71717a;font-size:11.5px;">ADL / NVAPI</span></div>
                 <div class="mock-bar-row"><span data-i18n="slSat">Насыщенность</span><div class="mock-track"><div class="mock-fill" style="width:72%;"></div></div><div class="mock-val">1.55</div></div>
                 <div class="mock-bar-row"><span>Hue</span><div class="mock-track"><div class="mock-fill rainbow" style="width:100%;"></div></div><div class="mock-val">+0°</div></div>
               </div>
@@ -766,7 +766,7 @@
 
             <div class="mock-side">
               <div style="font-weight:700;font-size:13px;" data-i18n="mockHelp">Быстрый старт</div>
-              <div style="font-size:12px;color:#a1a1aa;">✓ AMD HW / Gamma LUT</div>
+              <div style="font-size:12px;color:#a1a1aa;">✓ AMD ADL / NVIDIA NVAPI</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ F8 / F9 Hotkeys</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ JSON Import / Export</div>
               <div class="btn btn-white btn-sm" style="margin-top:8px;pointer-events:none;" data-i18n="mockBtn">Гайд и клавиши</div>
@@ -813,7 +813,7 @@
                 <span class="feat-meta">01 · HARDWARE</span>
               </div>
               <h3 data-i18n="f1t">0% потери FPS</h3>
-              <p data-i18n="f1d">Аппаратный вывод через AMD ADL и таблицу гаммы дисплея без блокировки DirectFlip и FreeSync.</p>
+              <p data-i18n="f1d">Аппаратный вывод через AMD ADL, NVIDIA NVAPI и таблицу гаммы дисплея без блокировки DirectFlip, FreeSync и G-Sync.</p>
             </article>
             <article class="feat-card">
               <div class="feat-top"><div class="feat-icon">☾</div><span class="feat-meta">02 · NIGHT</span></div>
@@ -877,7 +877,7 @@
             <span data-i18n="q1">Сажает ли DVisual FPS в Rust?</span>
             <i class="faq-plus">+</i>
           </button>
-          <div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a" data-i18n="a1">Нет. На видеокартах AMD используется аппаратный конвейер ADL драйвера и таблица гаммы дисплея — нагрузка на рендер игры равна 0%.</div></div></div>
+          <div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a" data-i18n="a1">Нет. На видеокартах AMD (ADL) и NVIDIA (NVAPI + Digital Vibrance) используется аппаратный конвейер драйвера и таблица гаммы дисплея — нагрузка на рендер игры равна 0%.</div></div></div>
         </div>
         <div class="faq-item">
           <button class="faq-q" type="button">
@@ -994,8 +994,8 @@
       visuals: {
         before: './assets/visuals-before.webp',
         after: './assets/visuals-after.webp',
-        ru: { h: 'Ваш визуал. Ваши правила.', p1: '0% потери FPS (AMD ADL / Gamma)', p2: 'Мгновенный отклик без перезапуска игры', p3: 'Безопасно — без чтения памяти и файлов Rust' },
-        en: { h: 'Your visuals. Your rules.', p1: '0% FPS loss (AMD ADL / Gamma)', p2: 'Real-time tuning without restarting Rust', p3: 'Safe — zero game file or memory interaction' }
+        ru: { h: 'Ваш визуал. Ваши правила.', p1: '0% потери FPS (AMD ADL / NVIDIA NVAPI)', p2: 'Мгновенный отклик без перезапуска игры', p3: 'Безопасно — без чтения памяти и файлов Rust' },
+        en: { h: 'Your visuals. Your rules.', p1: '0% FPS loss (AMD ADL / NVIDIA NVAPI)', p2: 'Real-time tuning without restarting Rust', p3: 'Safe — zero game file or memory interaction' }
       },
       night: {
         before: './assets/night-before.webp',
@@ -1127,7 +1127,7 @@
         heroBadge: 'ENGINE ACTIVE · WINDOWS 10/11 · 0% FPS LOSS',
         heroKicker: 'PRIVATE VISUAL SETUP · RUST',
         heroTitle: 'Чистый визуал.<span>Лучшая видимость в Rust.</span>',
-        heroSub: 'Аппаратная настройка яркости, контраста, насыщенности, оттенка и ночного зрения через AMD ADL и Gamma LUT без потери FPS, плюс кастомный прицел поверх экрана.',
+        heroSub: 'Аппаратная настройка яркости, контраста, насыщенности, оттенка и ночного зрения через AMD ADL, NVIDIA NVAPI и Gamma LUT без потери FPS, плюс кастомный прицел поверх экрана.',
         heroDl: 'Скачать DVisualInstaller.exe', heroTry: 'Смотреть До / После →',
         meta1: 'Windows 10 / 11', meta2: 'Без инжекта в игру', meta3: 'Хоткеи F8 / F9',
         demoKicker: 'ЖИВОЕ СРАВНЕНИЕ', demoTitle: 'Посмотрите разницу в игре',
@@ -1142,7 +1142,7 @@
         mockTone: 'Свет и тон', mockPal: 'Насыщенность', mockHelp: 'Быстрый старт', mockBtn: 'Гайд и клавиши',
         ben1: 'Потери FPS в игре', ben2: 'Доступ без подписки', ben3: 'Изменений файлов Rust', ben4: 'Внедрения в память',
         featKicker: 'ВОЗМОЖНОСТИ', featTitle: 'Всё для чёткой картинки',
-        f1t: '0% потери FPS', f1d: 'Аппаратный вывод через AMD ADL и таблицу гаммы дисплея без блокировки DirectFlip и FreeSync.',
+        f1t: '0% потери FPS', f1d: 'Аппаратный вывод через AMD ADL, NVIDIA NVAPI и таблицу гаммы дисплея без блокировки DirectFlip, FreeSync и G-Sync.',
         f2t: 'Ночное зрение', f2d: 'Нелинейная кривая теней мягко осветляет тёмные углы, тоннели и кусты, не засвечивая небо.',
         f3t: 'Кастомный прицел', f3d: '5 стилей прицела поверх экрана с настройкой размера, зазора, толщины, цвета и обводки.',
         f4t: 'Готовые пресеты', f4d: 'Summer, Winter, Desert, Night Vision и сохранение своих профилей с импортом/экспортом в JSON.',
@@ -1156,7 +1156,7 @@
         dlMainBtn: 'Скачать DVisualInstaller.exe',
         dlZipSub: 'Архив с программой без установщика', dlExeSub: 'Прямой исполняемый файл',
         faqTitle: 'Частые вопросы',
-        q1: 'Сажает ли DVisual FPS в Rust?', a1: 'Нет. На видеокартах AMD используется аппаратный конвейер ADL драйвера и таблица гаммы дисплея — нагрузка на рендер игры равна 0%.',
+        q1: 'Сажает ли DVisual FPS в Rust?', a1: 'Нет. На видеокартах AMD (ADL) и NVIDIA (NVAPI + Digital Vibrance) используется аппаратный конвейер драйвера и таблица гаммы дисплея — нагрузка на рендер игры равна 0%.',
         q2: 'Безопасно ли это для аккаунта и ПК?', a2: 'Да. DVisual не внедряется в процесс игры, не читает память и не изменяет файлы Rust — используются только штатные API драйвера и Windows.',
         q3: 'Как быстро вернуть обычные цвета?', a3: 'Нажмите горячую клавишу (по умолчанию F8), кнопку питания в шапке или закройте программу — исходные цвета и гамма восстанавливаются автоматически.',
         q4: 'Какие системы поддерживаются?', a4: 'Windows 10 и Windows 11 (x64). Для запуска требуется установленный .NET 6 Desktop Runtime.',
@@ -1167,7 +1167,7 @@
         heroBadge: 'ENGINE ACTIVE · WINDOWS 10/11 · 0% FPS LOSS',
         heroKicker: 'PRIVATE VISUAL SETUP · RUST',
         heroTitle: 'Clean visuals.<span>Better Rust visibility.</span>',
-        heroSub: 'Hardware brightness, contrast, saturation, hue and night visibility via AMD ADL & Gamma LUT with zero FPS loss, plus a click-through custom crosshair overlay.',
+        heroSub: 'Hardware brightness, contrast, saturation, hue and night visibility via AMD ADL, NVIDIA NVAPI & Gamma LUT with zero FPS loss, plus a click-through custom crosshair overlay.',
         heroDl: 'Download DVisualInstaller.exe', heroTry: 'View Before / After →',
         meta1: 'Windows 10 / 11', meta2: 'Zero game injection', meta3: 'Hotkeys F8 / F9',
         demoKicker: 'LIVE COMPARISON', demoTitle: 'See the difference in-game',
@@ -1182,7 +1182,7 @@
         mockTone: 'Light and tone', mockPal: 'Saturation', mockHelp: 'Quick Start', mockBtn: 'Quick Guide',
         ben1: 'FPS loss in-game', ben2: 'Free access anytime', ben3: 'Rust file changes', ben4: 'Memory modifications',
         featKicker: 'FEATURES', featTitle: 'Everything for a sharper image',
-        f1t: '0% FPS Loss', f1d: 'Runs directly via AMD ADL display hardware and display gamma LUT without blocking DirectFlip.',
+        f1t: '0% FPS Loss', f1d: 'Runs directly via AMD ADL, NVIDIA NVAPI and display gamma LUT without blocking DirectFlip, FreeSync or G-Sync.',
         f2t: 'Night Vision', f2d: 'Nonlinear shadow curve lifts dark tunnels, bushes and corners without blowing out the sky.',
         f3t: 'Custom Crosshair', f3d: '5 click-through reticle styles with customizable size, gap, thickness, color and outline.',
         f4t: 'Ready Presets', f4d: 'Summer, Winter, Desert, Night Vision plus custom profile saving and JSON import/export.',
@@ -1196,7 +1196,7 @@
         dlMainBtn: 'Download DVisualInstaller.exe',
         dlZipSub: 'Portable archive without installer', dlExeSub: 'Direct standalone executable',
         faqTitle: 'Frequently Asked Questions',
-        q1: 'Does DVisual reduce FPS in Rust?', a1: 'No. On AMD GPUs it uses the hardware ADL display pipeline and display gamma LUT — 0% rendering overhead.',
+        q1: 'Does DVisual reduce FPS in Rust?', a1: 'No. On both AMD (ADL) and NVIDIA (NVAPI Digital Vibrance) GPUs it uses the driver hardware display pipeline and gamma LUT — 0% rendering overhead.',
         q2: 'Is it safe for my account and PC?', a2: 'Yes. DVisual never injects into the game process, reads memory or modifies Rust files — it uses standard Windows & GPU APIs.',
         q3: 'How do I restore default colors?', a3: 'Press your hotkey (default F8), click the top-bar power button or exit the app — original display gamma is restored automatically.',
         q4: 'Which OS versions are supported?', a4: 'Windows 10 and Windows 11 (x64) with .NET 6 Desktop Runtime.',

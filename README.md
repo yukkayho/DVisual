@@ -1,6 +1,6 @@
 # DVisual
 
-Minimalist display color, saturation, night visibility, and crosshair utility for Windows (`0%` FPS loss via AMD ADL / Display Gamma LUT).
+Minimalist display color, saturation, night visibility, and crosshair utility for Windows (`0%` FPS loss via AMD ADL, NVIDIA NVAPI & Display Gamma LUT).
 
 ## Installation
 
