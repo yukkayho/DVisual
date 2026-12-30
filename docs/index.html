@@ -206,8 +206,8 @@
       margin-bottom: 12px;
     }
     .hero h1 {
-      font-size: clamp(36px, 5.5vw, 58px);
-      font-weight: 800; letter-spacing: -0.035em; line-height: 1.06;
+      font-size: clamp(30px, 4.4vw, 54px);
+      font-weight: 800; letter-spacing: -0.035em; line-height: 1.08;
       max-width: 820px; margin: 0 auto 18px;
     }
     .hero h1 span { color: #a1a1aa; font-weight: 700; display: block; }
@@ -592,7 +592,6 @@
           <img id="langFlag" src="./assets/ru.svg" alt="RU" />
           <span id="langCode">RU</span>
         </button>
-        <a class="btn btn-white btn-sm" href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download data-i18n="navCta">Скачать Installer</a>
       </div>
     </div>
   </header>
@@ -685,9 +684,9 @@
               </div>
             </div>
 
-            <a class="btn btn-white" href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download style="width:100%;" data-i18n="demoBtn">
-              Скачать DVisualInstaller.exe →
-            </a>
+            <button class="btn btn-dark" id="resetDemoBtn" type="button" style="width:100%;" data-i18n="demoReset">
+              Сбросить фильтры (100%)
+            </button>
           </div>
         </div>
 
@@ -702,7 +701,7 @@
               <span class="tab-bar"></span>
             </button>
           </div>
-          <a href="#download" class="btn btn-dark btn-sm" data-i18n="skipBtn">Перейти к скачиванию ↓</a>
+          <a href="#software" class="btn btn-dark btn-sm" data-i18n="skipBtn">Смотреть интерфейс ↓</a>
         </div>
       </div>
     </section>
@@ -762,7 +761,7 @@
               <div style="font-size:12px;color:#a1a1aa;">✓ AMD HW / Gamma LUT</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ F8 / F9 Hotkeys</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ JSON Import / Export</div>
-              <a href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download class="btn btn-white btn-sm" style="margin-top:8px;" data-i18n="mockBtn">Скачать .exe</a>
+              <div class="btn btn-white btn-sm" style="margin-top:8px;pointer-events:none;" data-i18n="mockBtn">Гайд и клавиши</div>
             </div>
           </div>
         </div>
@@ -838,9 +837,9 @@
       </div>
     </section>
 
-    <!-- DOWNLOAD -->
+    <!-- INSTALL GUIDE -->
     <section class="section" id="download">
-      <div class="download-box" data-reveal>
+      <div class="download-box" data-reveal style="grid-template-columns:1fr;">
         <div>
           <div class="section-kicker" data-i18n="dlKicker">QUICK INSTALL</div>
           <h2 class="section-title" style="text-align:left;" data-i18n="dlTitle">Установите DVisual за 10 секунд</h2>
@@ -849,33 +848,10 @@
           </p>
 
           <div class="dl-list">
-            <div class="dl-step"><span class="dl-num">1</span><span data-i18n="dlS1">Скачайте и запустите DVisualInstaller.exe</span></div>
+            <div class="dl-step"><span class="dl-num">1</span><span data-i18n="dlS1">Скачайте и запустите DVisualInstaller.exe по кнопке в начале страницы</span></div>
             <div class="dl-step"><span class="dl-num">2</span><span data-i18n="dlS2">Выберите папку установки и ярлыки (права администратора не нужны)</span></div>
             <div class="dl-step"><span class="dl-num">3</span><span data-i18n="dlS3">Нажмите «Установить» — DVisual скачается и запустится автоматически</span></div>
           </div>
-        </div>
-
-        <div class="dl-cards">
-          <a class="btn btn-white" href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download style="padding:14px 18px;font-size:14px;justify-content:space-between;">
-            <span data-i18n="dlMainBtn">Скачать DVisualInstaller.exe</span>
-            <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;opacity:.7;">v1.0.0 · GitHub</span>
-          </a>
-
-          <a class="dl-alt" href="https://github.com/yukkayho/DVisual/raw/main/DVisual.zip" download>
-            <div>
-              <strong>DVisual.zip (Portable)</strong>
-              <small data-i18n="dlZipSub">Архив с программой без установщика</small>
-            </div>
-            <span>↓</span>
-          </a>
-
-          <a class="dl-alt" href="https://github.com/yukkayho/DVisual/raw/main/DVisual.exe" download>
-            <div>
-              <strong>DVisual.exe</strong>
-              <small data-i18n="dlExeSub">Прямой исполняемый файл</small>
-            </div>
-            <span>↓</span>
-          </a>
         </div>
       </div>
     </section>
@@ -924,7 +900,6 @@
         <span>© 2026 DVisual · DHUB Visual</span>
         <div class="footer-links">
           <a href="https://github.com/yukkayho/DVisual" target="_blank" rel="noopener">GitHub Repository</a>
-          <a href="https://github.com/yukkayho/DVisual/raw/main/DVisualInstaller.exe" download data-i18n="footDl">Скачать Installer</a>
         </div>
       </div>
     </footer>
@@ -1115,6 +1090,13 @@
       wrap.classList.remove('is-dragging');
     });
 
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('[data-preset="default"]').classList.add('active');
+      slB.value = 100; slC.value = 100; slS.value = 100;
+      applyGpuFilter();
+    });
+
     // Seamless infinite marquee clone
     const carTrack = document.getElementById('carTrack');
     const carGroup = document.getElementById('carGroup');
@@ -1142,12 +1124,12 @@
         demoSub: 'Переключайтесь между дневной картинкой и ночным зрением или крутите фильтры вручную.',
         tagBefore: 'Обычная игра', presetsLbl: 'Пресеты',
         slBright: 'Яркость', slContrast: 'Контрастность', slSat: 'Насыщенность',
-        demoBtn: 'Скачать DVisualInstaller.exe →',
-        tab01: '01 Визуал и цвета', tab02: '02 Ночное зрение', skipBtn: 'Перейти к скачиванию ↓',
+        demoReset: 'Сбросить фильтры (100%)',
+        tab01: '01 Визуал и цвета', tab02: '02 Ночное зрение', skipBtn: 'Смотреть интерфейс ↓',
         softKicker: 'ОБЗОР ИНТЕРФЕЙСА', softTitle: 'Чистый интерфейс в стиле RustApp',
         softSub: 'Лёгкое тёмное приложение со звуками клика, анимированными звёздочками и аппаратным выводом.',
         mockTab1: 'Фильтры', mockTab2: 'Прицелы', mockBuiltIn: 'Встроенные профили',
-        mockTone: 'Свет и тон', mockPal: 'Насыщенность', mockHelp: 'Быстрый старт', mockBtn: 'Скачать .exe',
+        mockTone: 'Свет и тон', mockPal: 'Насыщенность', mockHelp: 'Быстрый старт', mockBtn: 'Гайд и клавиши',
         ben1: 'Потери FPS в игре', ben2: 'Доступ без подписки', ben3: 'Изменений файлов Rust', ben4: 'Внедрения в память',
         featKicker: 'ВОЗМОЖНОСТИ', featTitle: 'Всё для чёткой картинки',
         f1t: '0% потери FPS', f1d: 'Аппаратный вывод через AMD ADL и таблицу гаммы дисплея без блокировки DirectFlip и FreeSync.',
@@ -1182,12 +1164,12 @@
         demoSub: 'Switch between daytime visuals and night vision or tune the sliders live.',
         tagBefore: 'Default game', presetsLbl: 'Presets',
         slBright: 'Brightness', slContrast: 'Contrast', slSat: 'Saturation',
-        demoBtn: 'Download DVisualInstaller.exe →',
-        tab01: '01 Visuals & Color', tab02: '02 Night Vision', skipBtn: 'Go to Download ↓',
+        demoReset: 'Reset filters (100%)',
+        tab01: '01 Visuals & Color', tab02: '02 Night Vision', skipBtn: 'Interface Preview ↓',
         softKicker: 'INTERFACE PREVIEW', softTitle: 'Clean RustApp-inspired interface',
         softSub: 'Minimalist dark desktop app with subtle UI sounds, animated starfield and hardware color output.',
         mockTab1: 'Filters', mockTab2: 'Crosshairs', mockBuiltIn: 'Built-in profiles',
-        mockTone: 'Light and tone', mockPal: 'Saturation', mockHelp: 'Quick Start', mockBtn: 'Download .exe',
+        mockTone: 'Light and tone', mockPal: 'Saturation', mockHelp: 'Quick Start', mockBtn: 'Quick Guide',
         ben1: 'FPS loss in-game', ben2: 'Free access anytime', ben3: 'Rust file changes', ben4: 'Memory modifications',
         featKicker: 'FEATURES', featTitle: 'Everything for a sharper image',
         f1t: '0% FPS Loss', f1d: 'Runs directly via AMD ADL display hardware and display gamma LUT without blocking DirectFlip.',
