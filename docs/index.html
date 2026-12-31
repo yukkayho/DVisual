@@ -501,37 +501,6 @@
     }
     .dl-alt:hover { border-color: #4c4c4c; background: #1d1d1d; transform: translateX(3px); }
     .dl-alt small { display: block; font-size: 11.5px; color: var(--text-muted); }
-    .install-stat-card {
-      background: #121214; border: 1px solid #2a2a2e;
-      border-radius: 16px; padding: 24px 22px;
-      display: flex; flex-direction: column; gap: 10px;
-      position: relative; overflow: hidden;
-    }
-    .install-stat-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted);
-      letter-spacing: 0.06em; text-transform: uppercase;
-    }
-    .install-stat-live {
-      display: inline-flex; align-items: center; gap: 6px; color: #d4d4d8;
-    }
-    .install-live-dot {
-      width: 6px; height: 6px; border-radius: 50%; background: #f4f4f5;
-      box-shadow: 0 0 8px rgba(255,255,255,0.65);
-    }
-    .install-stat-num {
-      font-size: clamp(32px, 4vw, 44px); font-weight: 900; line-height: 1.05;
-      letter-spacing: -0.03em; color: var(--white);
-      font-variant-numeric: tabular-nums;
-    }
-    .install-stat-title { font-size: 14px; font-weight: 700; color: #e4e4e7; }
-    .install-stat-desc { font-size: 12.5px; color: var(--text-sec); line-height: 1.45; }
-    .install-stat-shield {
-      margin-top: 4px; padding: 8px 11px; border-radius: 10px;
-      background: #19191c; border: 1px solid #2c2c30;
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: 11.5px; color: #a1a1aa; width: fit-content;
-    }
 
     /* Smooth CSS Grid FAQ (Zero text-rotation bug!) */
     .faq-list { max-width: 800px; margin: 0 auto; display: grid; gap: 10px; }
@@ -879,7 +848,7 @@
 
     <!-- INSTALL GUIDE -->
     <section class="section" id="download">
-      <div class="download-box" data-reveal>
+      <div class="download-box" data-reveal style="grid-template-columns:1fr;">
         <div>
           <div class="section-kicker" data-i18n="dlKicker">QUICK INSTALL</div>
           <h2 class="section-title" style="text-align:left;" data-i18n="dlTitle">Установите DVisual за 10 секунд</h2>
@@ -893,20 +862,6 @@
             <div class="dl-step"><span class="dl-num">3</span><span data-i18n="dlS3">Нажмите «Установить» — DVisual скачается и запустится автоматически</span></div>
           </div>
         </div>
-
-        <aside class="install-stat-card" aria-label="Install counter">
-          <div class="install-stat-top">
-            <span class="install-stat-live"><i class="install-live-dot"></i> LIVE COUNTER</span>
-            <span>v1.1.0</span>
-          </div>
-          <div class="install-stat-num" id="installCountMain">0</div>
-          <div class="install-stat-title" data-i18n="statTitle">Уникальных установок</div>
-          <div class="install-stat-desc" data-i18n="statDesc">Счётчик учитывает реальные скачивания установщика с сервера Vercel.</div>
-          <div class="install-stat-shield">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;color:#e4e4e7;"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-3.5-3.5 1.41-1.41L11 12.17l4.59-4.58L17 9l-6 6z"/></svg>
-            <span data-i18n="statShield">Защита от накрутки · 1 зачёт / 24ч</span>
-          </div>
-        </aside>
       </div>
     </section>
 
@@ -1176,9 +1131,6 @@
         heroSub: 'Аппаратная настройка яркости, контраста, насыщенности, оттенка и ночного зрения через AMD ADL, NVIDIA NVAPI и Gamma LUT без потери FPS, плюс кастомный прицел поверх экрана.',
         heroDl: 'Скачать DVisualInstaller.exe', heroTry: 'Смотреть До / После →',
         meta1: 'Windows 10 / 11', meta2: 'Без инжекта в игру', meta3: 'Хоткеи F8 / F9', metaInstalls: 'установок',
-        statTitle: 'Уникальных установок',
-        statDesc: 'Счётчик учитывает реальные скачивания установщика с сервера Vercel.',
-        statShield: 'Защита от накрутки · 1 зачёт / 24ч',
         demoKicker: 'ЖИВОЕ СРАВНЕНИЕ', demoTitle: 'Посмотрите разницу в игре',
         demoSub: 'Переключайтесь между дневной картинкой и ночным зрением или крутите фильтры вручную.',
         tagBefore: 'Обычная игра', presetsLbl: 'Пресеты',
@@ -1219,9 +1171,6 @@
         heroSub: 'Hardware brightness, contrast, saturation, hue and night visibility via AMD ADL, NVIDIA NVAPI & Gamma LUT with zero FPS loss, plus a click-through custom crosshair overlay.',
         heroDl: 'Download DVisualInstaller.exe', heroTry: 'View Before / After →',
         meta1: 'Windows 10 / 11', meta2: 'Zero game injection', meta3: 'Hotkeys F8 / F9', metaInstalls: 'installs',
-        statTitle: 'Unique installs',
-        statDesc: 'Tracks verified installer downloads through the Vercel API endpoint.',
-        statShield: 'Anti-spam · 1 count / 24h per IP',
         demoKicker: 'LIVE COMPARISON', demoTitle: 'See the difference in-game',
         demoSub: 'Switch between daytime visuals and night vision or tune the sliders live.',
         tagBefore: 'Default game', presetsLbl: 'Presets',
@@ -1284,7 +1233,6 @@
     // Anti-spam Live Install Counter (/api/installs on Vercel)
     (function initInstallCounter() {
       const heroEl = document.getElementById('installCountHero');
-      const mainEl = document.getElementById('installCountMain');
       let currentCount = 0;
       let challengeToken = null;
       let countedAlready = false;
@@ -1298,9 +1246,7 @@
         const to = Math.max(0, Number(target) || 0);
         currentCount = to;
         if (from === to) {
-          const formatted = formatNum(to);
-          if (heroEl) heroEl.textContent = formatted;
-          if (mainEl) mainEl.textContent = formatted;
+          if (heroEl) heroEl.textContent = formatNum(to);
           return;
         }
         const start = performance.now();
@@ -1308,9 +1254,7 @@
         function tick(now) {
           const p = Math.min(1, (now - start) / dur);
           const eased = 1 - Math.pow(1 - p, 3);
-          const val = formatNum(from + (to - from) * eased);
-          if (heroEl) heroEl.textContent = val;
-          if (mainEl) mainEl.textContent = val;
+          if (heroEl) heroEl.textContent = formatNum(from + (to - from) * eased);
           if (p < 1) requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
