@@ -1,5 +1,5 @@
 {
   "version": "1.1.0",
   "repo": "https://github.com/yukkayho/DVisual",
-  "notes": "DVisual v1.1.0: Native NVIDIA NVAPI (Digital Vibrance, Hue, Gamma LUT) + AMD ADL zero-FPS-loss engine"
+  "notes": "DVisual v1.1.0: Native NVIDIA NVAPI + AMD ADL color engine, saturation up to 4.00, custom crosshair"
 }
