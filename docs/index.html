@@ -577,6 +577,7 @@
       color: var(--text-muted); font-size: 12.5px;
     }
     .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .footer-meta { display: grid; gap: 3px; line-height: 1.45; }
     .footer-links { display: flex; gap: 18px; }
     .footer-links a { color: var(--text-sec); text-decoration: none; transition: color .15s ease; }
     .footer-links a:hover { color: var(--white); }
@@ -959,7 +960,10 @@
 
     <footer>
       <div class="footer-inner">
-        <span>© 2026 DVisual · DHUB Visual</span>
+        <div class="footer-meta">
+          <div style="color:#d4d4d8;font-weight:600;">© DVisual 2026 · DHUB Visual</div>
+          <div data-i18n="footRights">Все права защищены · Не связан с Facepunch Studios или Rust</div>
+        </div>
         <div class="footer-links">
           <a href="https://discord.gg/T8y5tSZ8vf" target="_blank" rel="noopener">Discord</a>
           <a href="https://t.me/dev_rust_hub" target="_blank" rel="noopener">Telegram</a>
@@ -1242,7 +1246,8 @@
         q2: 'Безопасно ли использовать DVisual в Rust?', a2: 'DVisual не читает память и не меняет файлы игры, но для Ночного зрения (SetDeviceGammaRamp), Прицела (topmost-окно) и буста > 2.0/2.5 (Magnification.dll) используются системные Windows API — в Rust (EAC) за эти функции есть высокий риск бана. Относительно низкий риск только у драйверной цветокоррекции (AMD ADL / NVIDIA NVAPI), а 0% риска — лишь в штатной панели видеокарты или мониторе.',
         q3: 'Как быстро вернуть обычные цвета?', a3: 'Нажмите горячую клавишу (по умолчанию F8), кнопку питания в шапке или закройте программу — исходные цвета и гамма восстанавливаются автоматически.',
         q4: 'Какие системы поддерживаются?', a4: 'Windows 10 и Windows 11 (x64). Для запуска требуется установленный .NET 6 Desktop Runtime.',
-        footDl: 'Скачать Installer'
+        footDl: 'Скачать Installer',
+        footRights: 'Все права защищены · Не связан с Facepunch Studios или Rust'
       },
       en: {
         navDemo: 'Demo', navSoft: 'Software', navFeatures: 'Features', navDownload: 'Download', navCta: 'Download Installer',
@@ -1290,7 +1295,8 @@
         q2: 'Is DVisual safe to use in Rust?', a2: 'DVisual never reads memory or modifies game files, but Night Vision (SetDeviceGammaRamp), Crosshair (topmost overlay), and > 2.0/2.5 boost (Magnification.dll) use Windows APIs that carry a high EAC ban risk in Rust. Driver-only saturation (AMD ADL / NVIDIA NVAPI) has lower risk, while only official GPU panels or monitor settings have 0% risk.',
         q3: 'How do I restore default colors?', a3: 'Press your hotkey (default F8), click the top-bar power button or exit the app — original display gamma is restored automatically.',
         q4: 'Which OS versions are supported?', a4: 'Windows 10 and Windows 11 (x64) with .NET 6 Desktop Runtime.',
-        footDl: 'Download Installer'
+        footDl: 'Download Installer',
+        footRights: 'All rights reserved · Not affiliated with Facepunch Studios or Rust'
       }
     };
 
