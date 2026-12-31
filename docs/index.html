@@ -502,6 +502,47 @@
     .dl-alt:hover { border-color: #4c4c4c; background: #1d1d1d; transform: translateX(3px); }
     .dl-alt small { display: block; font-size: 11.5px; color: var(--text-muted); }
 
+    /* Safety Notice & Pre-download Modal */
+    .safety-box {
+      margin-top: 22px; padding: 18px 20px; border-radius: 14px;
+      background: #141416; border: 1px solid #35353a;
+    }
+    .safety-head {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 14px; font-weight: 700; color: #f4f4f5; margin-bottom: 10px;
+    }
+    .safety-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .safety-list { display: grid; gap: 8px; font-size: 13px; color: #b4b4bc; line-height: 1.5; }
+    .safety-list strong { color: #f4f4f5; font-weight: 600; }
+    .safety-modal-bg {
+      position: fixed; inset: 0; z-index: 2500;
+      background: rgba(8, 8, 10, 0.78); backdrop-filter: blur(8px);
+      display: grid; place-items: center; padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease;
+    }
+    .safety-modal-bg.open { opacity: 1; pointer-events: auto; }
+    .safety-modal {
+      width: 100%; max-width: 520px; background: #141416;
+      border: 1px solid #34343a; border-radius: 18px; padding: 24px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.68);
+      transform: translateY(10px) scale(.98); transition: transform .22s var(--ease);
+    }
+    .safety-modal-bg.open .safety-modal { transform: translateY(0) scale(1); }
+    .safety-modal h3 { font-size: 18px; font-weight: 800; color: #f4f4f5; margin: 8px 0 10px; }
+    .safety-check {
+      display: flex; align-items: flex-start; gap: 10px; margin-top: 16px;
+      padding: 11px 13px; border-radius: 11px; background: #1b1b1e; border: 1px solid #2e2e34;
+      font-size: 13px; color: #e4e4e7; cursor: pointer; user-select: none;
+    }
+    .safety-check input { margin-top: 3px; accent-color: #f4f4f5; width: 15px; height: 15px; cursor: pointer; }
+    .safety-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none !important; }
+
     /* Smooth CSS Grid FAQ (Zero text-rotation bug!) */
     .faq-list { max-width: 800px; margin: 0 auto; display: grid; gap: 10px; }
     .faq-item {
@@ -612,7 +653,7 @@
       </p>
 
       <div class="hero-cta hero-anim hero-anim-5">
-        <a class="btn btn-white" href="./DVisualInstaller.exe" download="DVisualInstaller.exe">
+        <a class="btn btn-white" id="heroDlBtn" href="./DVisualInstaller.exe" download="DVisualInstaller.exe">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"/></svg>
           <span data-i18n="heroDl">Скачать DVisualInstaller.exe</span>
         </a>
@@ -861,6 +902,18 @@
             <div class="dl-step"><span class="dl-num">2</span><span data-i18n="dlS2">Выберите папку установки и ярлыки (права администратора не нужны)</span></div>
             <div class="dl-step"><span class="dl-num">3</span><span data-i18n="dlS3">Нажмите «Установить» — DVisual скачается и запустится автоматически</span></div>
           </div>
+
+          <div class="safety-box" id="safety">
+            <div class="safety-head">
+              <span class="safety-badge">EAC / SAFETY</span>
+              <span data-i18n="safetyTitle">Важно о безопасности и рисках в Rust</span>
+            </div>
+            <div class="safety-list">
+              <div data-i18n-html="safetyLow">• <strong>Низкий риск:</strong> цвет, оттенок и насыщенность через API драйвера видеокарты (<strong>AMD ADL ≤ 2.00</strong> / <strong>NVIDIA NVAPI ≤ 2.50</strong>) без ночного зрения и прицела.</div>
+              <div data-i18n-html="safetyHigh">• <strong>Высокий риск бана в Rust (EAC):</strong> <strong>Ночное зрение</strong> (<code>SetDeviceGammaRamp</code>), <strong>Кастомный прицел</strong> (прозрачное topmost-окно) и усиление насыщенности <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) используют Windows API — античит и серверы могут выдать блокировку.</div>
+              <div data-i18n-html="safetyZero">• <strong>0% риска:</strong> дают только официальные настройки панели AMD Adrenalin / NVIDIA Control Panel или меню самого монитора без запуска сторонних программ.</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -882,10 +935,10 @@
         </div>
         <div class="faq-item">
           <button class="faq-q" type="button">
-            <span data-i18n="q2">Безопасно ли это для аккаунта и ПК?</span>
+            <span data-i18n="q2">Безопасно ли использовать DVisual в Rust?</span>
             <i class="faq-plus">+</i>
           </button>
-          <div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a" data-i18n="a2">Да. DVisual не внедряется в процесс игры, не читает память и не изменяет файлы Rust — используются только штатные API драйвера и Windows.</div></div></div>
+          <div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a" data-i18n="a2">DVisual не читает память и не меняет файлы игры, но для Ночного зрения (SetDeviceGammaRamp), Прицела (topmost-окно) и буста > 2.0/2.5 (Magnification.dll) используются системные Windows API — в Rust (EAC) за эти функции есть высокий риск бана. Относительно низкий риск только у драйверной цветокоррекции (AMD ADL / NVIDIA NVAPI), а 0% риска — лишь в штатной панели видеокарты или мониторе.</div></div></div>
         </div>
         <div class="faq-item">
           <button class="faq-q" type="button">
@@ -915,6 +968,26 @@
       </div>
     </footer>
   </main>
+
+  <div class="safety-modal-bg" id="safetyModal" role="dialog" aria-modal="true" aria-labelledby="safetyModalTitle">
+    <div class="safety-modal">
+      <span class="safety-badge">EAC · SAFETY NOTICE</span>
+      <h3 id="safetyModalTitle" data-i18n="modalTitle">Предупреждение перед скачиванием</h3>
+      <div class="safety-list">
+        <div data-i18n-html="safetyLow">• <strong>Низкий риск:</strong> цвет, оттенок и насыщенность через API драйвера видеокарты (<strong>AMD ADL ≤ 2.00</strong> / <strong>NVIDIA NVAPI ≤ 2.50</strong>) без ночного зрения и прицела.</div>
+        <div data-i18n-html="safetyHigh">• <strong>Высокий риск бана в Rust (EAC):</strong> <strong>Ночное зрение</strong> (<code>SetDeviceGammaRamp</code>), <strong>Кастомный прицел</strong> (прозрачное topmost-окно) и усиление насыщенности <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) используют Windows API — античит и серверы могут выдать блокировку.</div>
+        <div data-i18n-html="safetyZero">• <strong>0% риска:</strong> дают только официальные настройки панели AMD Adrenalin / NVIDIA Control Panel или меню самого монитора без запуска сторонних программ.</div>
+      </div>
+      <label class="safety-check">
+        <input type="checkbox" id="agreeSafetyChk" />
+        <span data-i18n="modalAgree">Я ознакомился с рисками использования (включая Windows API для ночного зрения и оверлея прицела) и продолжаю на свой страх и риск.</span>
+      </label>
+      <div class="safety-actions">
+        <button class="btn btn-dark btn-sm" id="cancelSafetyBtn" type="button" data-i18n="modalCancel">Отмена</button>
+        <button class="btn btn-white btn-sm" id="confirmDlBtn" type="button" disabled data-i18n="modalConfirm">Понимаю, скачать DVisualInstaller.exe</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // Preloader fade out
@@ -1154,11 +1227,19 @@
         dlS1: 'Скачайте и запустите DVisualInstaller.exe',
         dlS2: 'Выберите папку установки и ярлыки (права администратора не нужны)',
         dlS3: 'Нажмите «Установить» — DVisual скачается и запустится автоматически',
+        safetyTitle: 'Важно о безопасности и рисках в Rust',
+        safetyLow: '• <strong>Низкий риск:</strong> цвет, оттенок и насыщенность через API драйвера видеокарты (<strong>AMD ADL ≤ 2.00</strong> / <strong>NVIDIA NVAPI ≤ 2.50</strong>) без ночного зрения и прицела.',
+        safetyHigh: '• <strong>Высокий риск бана в Rust (EAC):</strong> <strong>Ночное зрение</strong> (<code>SetDeviceGammaRamp</code>), <strong>Кастомный прицел</strong> (прозрачное topmost-окно) и усиление насыщенности <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) используют Windows API — античит и серверы могут выдать блокировку.',
+        safetyZero: '• <strong>0% риска:</strong> дают только официальные настройки панели AMD Adrenalin / NVIDIA Control Panel или меню самого монитора без запуска сторонних программ.',
+        modalTitle: 'Предупреждение перед скачиванием',
+        modalAgree: 'Я ознакомился с рисками использования (включая Windows API для ночного зрения и оверлея прицела) и продолжаю на свой страх и риск.',
+        modalCancel: 'Отмена',
+        modalConfirm: 'Понимаю, скачать DVisualInstaller.exe',
         dlMainBtn: 'Скачать DVisualInstaller.exe',
         dlZipSub: 'Архив с программой без установщика', dlExeSub: 'Прямой исполняемый файл',
         faqTitle: 'Частые вопросы',
         q1: 'Сажает ли DVisual FPS в Rust?', a1: 'Нет. На видеокартах AMD (ADL) и NVIDIA (NVAPI + Digital Vibrance) используется аппаратный конвейер драйвера и таблица гаммы дисплея — нагрузка на рендер игры равна 0%.',
-        q2: 'Безопасно ли это для аккаунта и ПК?', a2: 'Да. DVisual не внедряется в процесс игры, не читает память и не изменяет файлы Rust — используются только штатные API драйвера и Windows.',
+        q2: 'Безопасно ли использовать DVisual в Rust?', a2: 'DVisual не читает память и не меняет файлы игры, но для Ночного зрения (SetDeviceGammaRamp), Прицела (topmost-окно) и буста > 2.0/2.5 (Magnification.dll) используются системные Windows API — в Rust (EAC) за эти функции есть высокий риск бана. Относительно низкий риск только у драйверной цветокоррекции (AMD ADL / NVIDIA NVAPI), а 0% риска — лишь в штатной панели видеокарты или мониторе.',
         q3: 'Как быстро вернуть обычные цвета?', a3: 'Нажмите горячую клавишу (по умолчанию F8), кнопку питания в шапке или закройте программу — исходные цвета и гамма восстанавливаются автоматически.',
         q4: 'Какие системы поддерживаются?', a4: 'Windows 10 и Windows 11 (x64). Для запуска требуется установленный .NET 6 Desktop Runtime.',
         footDl: 'Скачать Installer'
@@ -1194,11 +1275,19 @@
         dlS1: 'Download and launch DVisualInstaller.exe',
         dlS2: 'Pick your install folder and shortcuts (no admin required)',
         dlS3: 'Click Install — DVisual downloads and launches automatically',
+        safetyTitle: 'Safety & Anti-Cheat Notice (Rust / EAC)',
+        safetyLow: '• <strong>Low risk:</strong> color, hue and saturation via GPU driver APIs (<strong>AMD ADL ≤ 2.00</strong> / <strong>NVIDIA NVAPI ≤ 2.50</strong>) without Night Vision or crosshair overlay.',
+        safetyHigh: '• <strong>High ban risk in Rust (EAC):</strong> <strong>Night Vision</strong> (<code>SetDeviceGammaRamp</code>), <strong>Custom Crosshair</strong> (topmost window overlay) and boost <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) use standard Windows APIs — anti-cheat or servers may ban for them.',
+        safetyZero: '• <strong>0% risk:</strong> only official AMD Adrenalin / NVIDIA Control Panel color settings or built-in monitor OSD options carry zero ban risk.',
+        modalTitle: 'Before you download — Safety Notice',
+        modalAgree: 'I have read the risks (including Windows API Night Vision & crosshair overlay) and proceed at my own risk.',
+        modalCancel: 'Cancel',
+        modalConfirm: 'I understand, download DVisualInstaller.exe',
         dlMainBtn: 'Download DVisualInstaller.exe',
         dlZipSub: 'Portable archive without installer', dlExeSub: 'Direct standalone executable',
         faqTitle: 'Frequently Asked Questions',
         q1: 'Does DVisual reduce FPS in Rust?', a1: 'No. On both AMD (ADL) and NVIDIA (NVAPI Digital Vibrance) GPUs it uses the driver hardware display pipeline and gamma LUT — 0% rendering overhead.',
-        q2: 'Is it safe for my account and PC?', a2: 'Yes. DVisual never injects into the game process, reads memory or modifies Rust files — it uses standard Windows & GPU APIs.',
+        q2: 'Is DVisual safe to use in Rust?', a2: 'DVisual never reads memory or modifies game files, but Night Vision (SetDeviceGammaRamp), Crosshair (topmost overlay), and > 2.0/2.5 boost (Magnification.dll) use Windows APIs that carry a high EAC ban risk in Rust. Driver-only saturation (AMD ADL / NVIDIA NVAPI) has lower risk, while only official GPU panels or monitor settings have 0% risk.',
         q3: 'How do I restore default colors?', a3: 'Press your hotkey (default F8), click the top-bar power button or exit the app — original display gamma is restored automatically.',
         q4: 'Which OS versions are supported?', a4: 'Windows 10 and Windows 11 (x64) with .NET 6 Desktop Runtime.',
         footDl: 'Download Installer'
@@ -1270,26 +1359,72 @@
         })
         .catch(() => {});
 
-      document.querySelectorAll('a[href$="DVisualInstaller.exe"]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (countedAlready || !challengeToken) return;
-          const tok = challengeToken;
-          challengeToken = null; // single-use client guard
-          countedAlready = true;
-          fetch('/api/installs', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ token: tok }),
-            credentials: 'same-origin',
-            keepalive: true
+      // Pre-download Safety Modal + Anti-spam Install Counter hook
+      const safetyModal = document.getElementById('safetyModal');
+      const agreeChk = document.getElementById('agreeSafetyChk');
+      const confirmDlBtn = document.getElementById('confirmDlBtn');
+      const cancelSafetyBtn = document.getElementById('cancelSafetyBtn');
+
+      function openSafetyModal() {
+        if (agreeChk) agreeChk.checked = false;
+        if (confirmDlBtn) confirmDlBtn.disabled = true;
+        if (safetyModal) safetyModal.classList.add('open');
+      }
+      function closeSafetyModal() {
+        if (safetyModal) safetyModal.classList.remove('open');
+      }
+
+      if (agreeChk && confirmDlBtn) {
+        agreeChk.addEventListener('change', () => {
+          confirmDlBtn.disabled = !agreeChk.checked;
+        });
+      }
+      if (cancelSafetyBtn) cancelSafetyBtn.addEventListener('click', closeSafetyModal);
+      if (safetyModal) {
+        safetyModal.addEventListener('click', (e) => {
+          if (e.target === safetyModal) closeSafetyModal();
+        });
+      }
+
+      function recordInstallClick() {
+        if (countedAlready || !challengeToken) return;
+        const tok = challengeToken;
+        challengeToken = null; // single-use client guard
+        countedAlready = true;
+        fetch('/api/installs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: tok }),
+          credentials: 'same-origin',
+          keepalive: true
+        })
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (data && typeof data.count === 'number') renderCount(data.count);
           })
-            .then(r => (r.ok ? r.json() : null))
-            .then(data => {
-              if (data && typeof data.count === 'number') renderCount(data.count);
-            })
-            .catch(() => {});
+          .catch(() => {});
+      }
+
+      document.querySelectorAll('a[href$="DVisualInstaller.exe"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openSafetyModal();
         });
       });
+
+      if (confirmDlBtn) {
+        confirmDlBtn.addEventListener('click', () => {
+          if (!agreeChk || !agreeChk.checked) return;
+          closeSafetyModal();
+          recordInstallClick();
+          const link = document.createElement('a');
+          link.href = './DVisualInstaller.exe';
+          link.download = 'DVisualInstaller.exe';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        });
+      }
     })();
   </script>
 </body>
