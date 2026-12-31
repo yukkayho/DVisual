@@ -502,15 +502,7 @@
     .dl-alt:hover { border-color: #4c4c4c; background: #1d1d1d; transform: translateX(3px); }
     .dl-alt small { display: block; font-size: 11.5px; color: var(--text-muted); }
 
-    /* Safety Notice & Pre-download Modal */
-    .safety-box {
-      margin-top: 22px; padding: 18px 20px; border-radius: 14px;
-      background: #141416; border: 1px solid #35353a;
-    }
-    .safety-head {
-      display: flex; align-items: center; gap: 9px;
-      font-size: 14px; font-weight: 700; color: #f4f4f5; margin-bottom: 10px;
-    }
+    /* Pre-download Safety Modal */
     .safety-badge {
       font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
       padding: 3px 8px; border-radius: 6px;
@@ -902,18 +894,6 @@
             <div class="dl-step"><span class="dl-num">1</span><span data-i18n="dlS1">Скачайте и запустите DVisualInstaller.exe по кнопке в начале страницы</span></div>
             <div class="dl-step"><span class="dl-num">2</span><span data-i18n="dlS2">Выберите папку установки и ярлыки (права администратора не нужны)</span></div>
             <div class="dl-step"><span class="dl-num">3</span><span data-i18n="dlS3">Нажмите «Установить» — DVisual скачается и запустится автоматически</span></div>
-          </div>
-
-          <div class="safety-box" id="safety">
-            <div class="safety-head">
-              <span class="safety-badge">EAC / SAFETY</span>
-              <span data-i18n="safetyTitle">Важно о безопасности и рисках в Rust</span>
-            </div>
-            <div class="safety-list">
-              <div data-i18n-html="safetyLow">• <strong>Низкий риск:</strong> цвет, оттенок и насыщенность через API драйвера видеокарты (<strong>AMD ADL ≤ 2.00</strong> / <strong>NVIDIA NVAPI ≤ 2.50</strong>) без ночного зрения и прицела.</div>
-              <div data-i18n-html="safetyHigh">• <strong>Высокий риск бана в Rust (EAC):</strong> <strong>Ночное зрение</strong> (<code>SetDeviceGammaRamp</code>), <strong>Кастомный прицел</strong> (прозрачное topmost-окно) и усиление насыщенности <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) используют Windows API — античит и серверы могут выдать блокировку.</div>
-              <div data-i18n-html="safetyZero">• <strong>0% риска:</strong> дают только официальные настройки панели AMD Adrenalin / NVIDIA Control Panel или меню самого монитора без запуска сторонних программ.</div>
-            </div>
           </div>
         </div>
       </div>
