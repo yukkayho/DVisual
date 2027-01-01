@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "repo": "https://github.com/yukkayho/DVisual",
-  "notes": "DVisual v1.2.0: Smooth 60Hz color transitions (presets & F8), NVIDIA NVAPI + AMD ADL, saturation up to 4.00"
+  "notes": "DVisual v1.2.1: Auto-Hz (60-240 Hz) CubicInOut smooth color transitions (450 ms default), NVIDIA NVAPI + AMD ADL, saturation 4.00"
 }

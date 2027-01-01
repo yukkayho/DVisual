@@ -306,7 +306,7 @@
     }
     .preset-btn:hover { color: #f4f4f5; border-color: #464646; }
     .preset-btn.active { background: #f4f4f5; color: #111111; border-color: #ffffff; }
-    .compare-after-layer img { transition: filter .26s var(--ease); }
+    .compare-after-layer img { transition: filter .45s cubic-bezier(.65, 0, .35, 1); }
 
     .live-sliders { display: grid; gap: 9px; padding-top: 8px; border-top: 1px solid #232323; }
     .slider-row { display: grid; gap: 4px; }
@@ -797,7 +797,7 @@
             <div class="mock-side">
               <div style="font-weight:700;font-size:13px;" data-i18n="mockHelp">Быстрый старт</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ AMD ADL / NVIDIA NVAPI</div>
-              <div style="font-size:12px;color:#a1a1aa;">✓ Smooth 60Hz Fade</div>
+              <div style="font-size:12px;color:#a1a1aa;">✓ Auto-Hz Smooth Fade</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ F8 / F9 Hotkeys</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ JSON Import / Export</div>
               <div class="btn btn-white btn-sm" style="margin-top:8px;pointer-events:none;" data-i18n="mockBtn">Гайд и клавиши</div>
@@ -864,7 +864,7 @@
             <article class="feat-card">
               <div class="feat-top"><div class="feat-icon">⌘</div><span class="feat-meta">05 · SMOOTH</span></div>
               <h3 data-i18n="f5t">Плавный переход и бинды</h3>
-              <p data-i18n="f5d">Плавная 60 Гц смена цветов (Smooth) при переключении пресетов и включении по F8 / F9.</p>
+              <p data-i18n="f5d">Плавная смена цветов (Smooth) с автоподстройкой под частоту монитора (60–240 Гц) для пресетов и F8.</p>
             </article>
             <article class="feat-card">
               <div class="feat-top"><div class="feat-icon">↓</div><span class="feat-meta">06 · GITHUB</span></div>
@@ -1193,7 +1193,7 @@
         f2t: 'Насыщенность до 4.00', f2d: 'Чистый драйверный вывод до 2.00/2.50 при 0% потери FPS и дополнительный Boost-усилитель до 4.00 сверху.',
         f3t: 'Кастомный прицел', f3d: '5 стилей прицела поверх экрана с настройкой размера, зазора, толщины, цвета и обводки.',
         f4t: 'Готовые пресеты', f4d: 'Summer, Winter, Desert и сохранение своих профилей с импортом/экспортом в JSON.',
-        f5t: 'Плавный переход и бинды', f5d: 'Плавная 60 Гц смена цветов (Smooth) при переключении пресетов и включении по F8 / F9.',
+        f5t: 'Плавный переход и бинды', f5d: 'Плавная смена цветов (Smooth) с автоподстройкой под частоту монитора (60–240 Гц) для пресетов и F8.',
         f6t: 'Умный Installer', f6d: 'Автоматически скачивает свежую сборку из yukkayho/DVisual, создаёт ярлыки и проверяет обновления.',
         dlKicker: 'БЫСТРАЯ УСТАНОВКА', dlTitle: 'Установите DVisual за 10 секунд',
         dlSub: 'Установщик скачивает официальную сборку напрямую из вашего репозитория yukkayho/DVisual на GitHub.',
@@ -1242,7 +1242,7 @@
         f2t: 'Saturation up to 4.00', f2d: 'Pure GPU driver range up to 2.00/2.50 at 0% FPS loss plus optional Boost overdrive up to 4.00.',
         f3t: 'Custom Crosshair', f3d: '5 click-through reticle styles with customizable size, gap, thickness, color and outline.',
         f4t: 'Ready Presets', f4d: 'Summer, Winter, Desert plus custom profile saving and JSON import/export.',
-        f5t: 'Smooth Fade & Hotkeys', f5d: 'Silky 60 Hz color transitions when switching presets or toggling filters via F8 / F9.',
+        f5t: 'Smooth Fade & Hotkeys', f5d: 'Auto-Hz (60–240 Hz) silky CubicInOut color transitions when switching presets or toggling F8.',
         f6t: 'Smart Installer', f6d: 'Automatically downloads the latest build from yukkayho/DVisual, creates shortcuts and checks updates.',
         dlKicker: 'QUICK INSTALL', dlTitle: 'Install DVisual in 10 seconds',
         dlSub: 'The installer fetches the official build directly from yukkayho/DVisual on GitHub.',
