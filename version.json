@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "repo": "https://github.com/yukkayho/DVisual",
-  "notes": "DVisual v1.3.0: GPU Monitor Blur (DXGI Desktop Duplication + D3D11 temporal motion blur), NVIDIA NVAPI + AMD ADL, saturation 4.00"
+  "notes": "DVisual v1.4.0: PC Smoothness Engine (0.500ms kernel timer + DWM MMCSS + Power Plan boost) & RSMB 5-tap Monitor Blur (0-92%)"
 }
