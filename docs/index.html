@@ -797,7 +797,7 @@
             <div class="mock-side">
               <div style="font-weight:700;font-size:13px;" data-i18n="mockHelp">Быстрый старт</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ AMD ADL / NVIDIA NVAPI</div>
-              <div style="font-size:12px;color:#a1a1aa;">✓ Auto-Hz Smooth Fade</div>
+              <div style="font-size:12px;color:#a1a1aa;">✓ GPU Monitor Blur (DXGI)</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ F8 / F9 Hotkeys</div>
               <div style="font-size:12px;color:#a1a1aa;">✓ JSON Import / Export</div>
               <div class="btn btn-white btn-sm" style="margin-top:8px;pointer-events:none;" data-i18n="mockBtn">Гайд и клавиши</div>
@@ -862,9 +862,9 @@
               <p data-i18n="f4d">Summer, Winter, Desert и сохранение своих профилей с импортом/экспортом в JSON.</p>
             </article>
             <article class="feat-card">
-              <div class="feat-top"><div class="feat-icon">⌘</div><span class="feat-meta">05 · SMOOTH</span></div>
-              <h3 data-i18n="f5t">Плавный переход и бинды</h3>
-              <p data-i18n="f5d">Плавная смена цветов (Smooth) с автоподстройкой под частоту монитора (60–240 Гц) для пресетов и F8.</p>
+              <div class="feat-top"><div class="feat-icon">⌘</div><span class="feat-meta">05 · BLUR</span></div>
+              <h3 data-i18n="f5t">Monitor Blur (DXGI)</h3>
+              <p data-i18n="f5d">Аппаратное размытие движения (Motion Blur) на D3D11 + DXGI с автоподстройкой под герцы (0–85%).</p>
             </article>
             <article class="feat-card">
               <div class="feat-top"><div class="feat-icon">↓</div><span class="feat-meta">06 · GITHUB</span></div>
@@ -955,12 +955,12 @@
       <h3 id="safetyModalTitle" data-i18n="modalTitle">Предупреждение перед скачиванием</h3>
       <div class="safety-list">
         <div data-i18n-html="safetyLow">• <strong>Низкий риск:</strong> цвет, оттенок и насыщенность через API драйвера видеокарты (<strong>AMD ADL ≤ 2.00</strong> / <strong>NVIDIA NVAPI ≤ 2.50</strong>) без оверлея прицела и буста.</div>
-        <div data-i18n-html="safetyHigh">• <strong>Высокий риск бана в Rust (EAC):</strong> <strong>Кастомный прицел</strong> (прозрачное topmost-окно), буст насыщенности <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) и гамма на NVIDIA (<code>SetDeviceGammaRamp</code>) используют Windows API — античит и серверы могут выдать блокировку.</div>
+        <div data-i18n-html="safetyHigh">• <strong>Высокий риск бана в Rust (EAC):</strong> <strong>Кастомный прицел</strong> (прозрачное topmost-окно), <strong>Monitor Blur</strong> (D3D11/DXGI оверлей), буст насыщенности <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) и гамма на NVIDIA (<code>SetDeviceGammaRamp</code>) используют Windows API — античит и серверы могут выдать блокировку.</div>
         <div data-i18n-html="safetyZero">• <strong>0% риска:</strong> дают только официальные настройки панели AMD Adrenalin / NVIDIA Control Panel или меню самого монитора без запуска сторонних программ.</div>
       </div>
       <label class="safety-check">
         <input type="checkbox" id="agreeSafetyChk" />
-        <span data-i18n="modalAgree">Я ознакомился с рисками использования (включая оверлей прицела и Windows API) и продолжаю на свой страх и риск.</span>
+        <span data-i18n="modalAgree">Я ознакомился с рисками использования (включая оверлеи, Monitor Blur и Windows API) и продолжаю на свой страх и риск.</span>
       </label>
       <div class="safety-actions">
         <button class="btn btn-dark btn-sm" id="cancelSafetyBtn" type="button" data-i18n="modalCancel">Отмена</button>
@@ -1193,7 +1193,7 @@
         f2t: 'Насыщенность до 4.00', f2d: 'Чистый драйверный вывод до 2.00/2.50 при 0% потери FPS и дополнительный Boost-усилитель до 4.00 сверху.',
         f3t: 'Кастомный прицел', f3d: '5 стилей прицела поверх экрана с настройкой размера, зазора, толщины, цвета и обводки.',
         f4t: 'Готовые пресеты', f4d: 'Summer, Winter, Desert и сохранение своих профилей с импортом/экспортом в JSON.',
-        f5t: 'Плавный переход и бинды', f5d: 'Плавная смена цветов (Smooth) с автоподстройкой под частоту монитора (60–240 Гц) для пресетов и F8.',
+        f5t: 'Monitor Blur (DXGI)', f5d: 'Аппаратное размытие движения (Motion Blur) на D3D11 + DXGI с автоподстройкой под герцы (0–85%).',
         f6t: 'Умный Installer', f6d: 'Автоматически скачивает свежую сборку из yukkayho/DVisual, создаёт ярлыки и проверяет обновления.',
         dlKicker: 'БЫСТРАЯ УСТАНОВКА', dlTitle: 'Установите DVisual за 10 секунд',
         dlSub: 'Установщик скачивает официальную сборку напрямую из вашего репозитория yukkayho/DVisual на GitHub.',
@@ -1202,17 +1202,17 @@
         dlS3: 'Нажмите «Установить» — DVisual скачается и запустится автоматически',
         safetyTitle: 'Важно о безопасности и рисках в Rust',
         safetyLow: '• <strong>Низкий риск:</strong> цвет, оттенок и насыщенность через API драйвера видеокарты (<strong>AMD ADL ≤ 2.00</strong> / <strong>NVIDIA NVAPI ≤ 2.50</strong>) без оверлея прицела и буста.',
-        safetyHigh: '• <strong>Высокий риск бана в Rust (EAC):</strong> <strong>Кастомный прицел</strong> (прозрачное topmost-окно), буст насыщенности <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) и гамма на NVIDIA (<code>SetDeviceGammaRamp</code>) используют Windows API — античит и серверы могут выдать блокировку.',
+        safetyHigh: '• <strong>Высокий риск бана в Rust (EAC):</strong> <strong>Кастомный прицел</strong> (прозрачное topmost-окно), <strong>Monitor Blur</strong> (D3D11/DXGI оверлей), буст насыщенности <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) и гамма на NVIDIA (<code>SetDeviceGammaRamp</code>) используют Windows API — античит и серверы могут выдать блокировку.',
         safetyZero: '• <strong>0% риска:</strong> дают только официальные настройки панели AMD Adrenalin / NVIDIA Control Panel или меню самого монитора без запуска сторонних программ.',
         modalTitle: 'Предупреждение перед скачиванием',
-        modalAgree: 'Я ознакомился с рисками использования (включая оверлей прицела и Windows API) и продолжаю на свой страх и риск.',
+        modalAgree: 'Я ознакомился с рисками использования (включая оверлеи, Monitor Blur и Windows API) и продолжаю на свой страх и риск.',
         modalCancel: 'Отмена',
         modalConfirm: 'Понимаю, скачать DVisualInstaller.exe',
         dlMainBtn: 'Скачать DVisualInstaller.exe',
         dlZipSub: 'Архив с программой без установщика', dlExeSub: 'Прямой исполняемый файл',
         faqTitle: 'Частые вопросы',
         q1: 'Сажает ли DVisual FPS в Rust?', a1: 'Нет. На видеокартах AMD (ADL) и NVIDIA (NVAPI + Digital Vibrance) используется аппаратный конвейер драйвера — нагрузка на рендер игры равна 0%.',
-        q2: 'Безопасно ли использовать DVisual в Rust?', a2: 'DVisual не читает память и не меняет файлы игры, но для Прицела (topmost-окно), буста > 2.0/2.5 (Magnification.dll) и гаммы на NVIDIA (SetDeviceGammaRamp) используются системные Windows API — в Rust (EAC) за эти функции есть высокий риск бана. Относительно низкий риск только у драйверной цветокоррекции (AMD ADL / NVIDIA NVAPI), а 0% риска — лишь в штатной панели видеокарты или мониторе.',
+        q2: 'Безопасно ли использовать DVisual в Rust?', a2: 'DVisual не читает память и не меняет файлы игры, но для Прицела (topmost-окно), Monitor Blur (D3D11/DXGI оверлей), буста > 2.0/2.5 (Magnification.dll) и гаммы на NVIDIA (SetDeviceGammaRamp) используются системные Windows API — в Rust (EAC) за эти функции есть высокий риск бана. Относительно низкий риск только у драйверной цветокоррекции (AMD ADL / NVIDIA NVAPI), а 0% риска — лишь в штатной панели видеокарты или мониторе.',
         q3: 'Как быстро вернуть обычные цвета?', a3: 'Нажмите горячую клавишу (по умолчанию F8), кнопку питания в шапке или закройте программу — исходные цвета и гамма восстанавливаются автоматически.',
         q4: 'Какие системы поддерживаются?', a4: 'Windows 10 и Windows 11 (x64). Для запуска требуется установленный .NET 6 Desktop Runtime.',
         footDl: 'Скачать Installer',
@@ -1242,7 +1242,7 @@
         f2t: 'Saturation up to 4.00', f2d: 'Pure GPU driver range up to 2.00/2.50 at 0% FPS loss plus optional Boost overdrive up to 4.00.',
         f3t: 'Custom Crosshair', f3d: '5 click-through reticle styles with customizable size, gap, thickness, color and outline.',
         f4t: 'Ready Presets', f4d: 'Summer, Winter, Desert plus custom profile saving and JSON import/export.',
-        f5t: 'Smooth Fade & Hotkeys', f5d: 'Auto-Hz (60–240 Hz) silky CubicInOut color transitions when switching presets or toggling F8.',
+        f5t: 'Monitor Blur (DXGI)', f5d: 'GPU-accelerated temporal motion blur (D3D11 + DXGI) auto-synced to monitor Hz (0–85% strength).',
         f6t: 'Smart Installer', f6d: 'Automatically downloads the latest build from yukkayho/DVisual, creates shortcuts and checks updates.',
         dlKicker: 'QUICK INSTALL', dlTitle: 'Install DVisual in 10 seconds',
         dlSub: 'The installer fetches the official build directly from yukkayho/DVisual on GitHub.',
@@ -1251,17 +1251,17 @@
         dlS3: 'Click Install — DVisual downloads and launches automatically',
         safetyTitle: 'Safety & Anti-Cheat Notice (Rust / EAC)',
         safetyLow: '• <strong>Low risk:</strong> color, hue and saturation via GPU driver APIs (<strong>AMD ADL ≤ 2.00</strong> / <strong>NVIDIA NVAPI ≤ 2.50</strong>) without crosshair overlay or Boost.',
-        safetyHigh: '• <strong>High ban risk in Rust (EAC):</strong> <strong>Custom Crosshair</strong> (topmost window overlay), boost <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) and NVIDIA gamma LUT (<code>SetDeviceGammaRamp</code>) use Windows APIs — anti-cheat or servers may ban for them.',
+        safetyHigh: '• <strong>High ban risk in Rust (EAC):</strong> <strong>Custom Crosshair</strong> (topmost overlay), <strong>Monitor Blur</strong> (D3D11/DXGI overlay), boost <strong>&gt; 2.00 / 2.50</strong> (<code>Magnification.dll</code>) and NVIDIA gamma LUT (<code>SetDeviceGammaRamp</code>) use Windows APIs — anti-cheat or servers may ban for them.',
         safetyZero: '• <strong>0% risk:</strong> only official AMD Adrenalin / NVIDIA Control Panel color settings or built-in monitor OSD options carry zero ban risk.',
         modalTitle: 'Before you download — Safety Notice',
-        modalAgree: 'I have read the risks (including crosshair overlay and Windows APIs) and proceed at my own risk.',
+        modalAgree: 'I have read the risks (including overlays, Monitor Blur, and Windows APIs) and proceed at my own risk.',
         modalCancel: 'Cancel',
         modalConfirm: 'I understand, download DVisualInstaller.exe',
         dlMainBtn: 'Download DVisualInstaller.exe',
         dlZipSub: 'Portable archive without installer', dlExeSub: 'Direct standalone executable',
         faqTitle: 'Frequently Asked Questions',
         q1: 'Does DVisual reduce FPS in Rust?', a1: 'No. On both AMD (ADL) and NVIDIA (NVAPI Digital Vibrance) GPUs it uses the driver hardware display pipeline — 0% rendering overhead.',
-        q2: 'Is DVisual safe to use in Rust?', a2: 'DVisual never reads memory or modifies game files, but Crosshair (topmost overlay), > 2.0/2.5 boost (Magnification.dll), and NVIDIA gamma (SetDeviceGammaRamp) use Windows APIs that carry a high EAC ban risk in Rust. Driver-only saturation (AMD ADL / NVIDIA NVAPI) has lower risk, while only official GPU panels or monitor settings have 0% risk.',
+        q2: 'Is DVisual safe to use in Rust?', a2: 'DVisual never reads memory or modifies game files, but Crosshair (topmost overlay), Monitor Blur (D3D11/DXGI overlay), > 2.0/2.5 boost (Magnification.dll), and NVIDIA gamma (SetDeviceGammaRamp) use Windows APIs that carry a high EAC ban risk in Rust. Driver-only saturation (AMD ADL / NVIDIA NVAPI) has lower risk, while only official GPU panels or monitor settings have 0% risk.',
         q3: 'How do I restore default colors?', a3: 'Press your hotkey (default F8), click the top-bar power button or exit the app — original display gamma is restored automatically.',
         q4: 'Which OS versions are supported?', a4: 'Windows 10 and Windows 11 (x64) with .NET 6 Desktop Runtime.',
         footDl: 'Download Installer',
