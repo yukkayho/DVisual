@@ -1,6 +1,6 @@
 # DVisual
 
-Minimalist display color, saturation up to 4.00, PC Smoothness Engine (`0.5 ms` timer + DWM MMCSS), GPU Monitor Blur (`DXGI + RSMB`), and crosshair utility for Windows.
+Minimalist display color, saturation up to 4.00, PC Smoothness Engine (`0.5 ms` timer + DWM MMCSS), and crosshair utility for Windows (`0%` FPS loss via AMD ADL / NVIDIA NVAPI).
 
 ## Installation
 

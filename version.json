@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "repo": "https://github.com/yukkayho/DVisual",
-  "notes": "DVisual v1.4.0: PC Smoothness Engine (0.500ms kernel timer + DWM MMCSS + Power Plan boost) & RSMB 5-tap Monitor Blur (0-92%)"
+  "notes": "DVisual v1.4.1: PC Smoothness Engine (0.500ms kernel timer + DWM MMCSS + Power Boost)"
 }
